@@ -1,0 +1,117 @@
+{
+  "code_insee": "56007",
+  "source_key": "fixture_inpi_dirigeants_auray",
+  "candidates": [
+    {
+      "person_type": "natural_person",
+      "siren": "560070001",
+      "denomination": "SCI DU PORT D'AURAY",
+      "legal_form": "SCI",
+      "naf_code": "68.20B",
+      "status": "active",
+      "role": "Gérant",
+      "started_on": "2021-03-15",
+      "last_name": "FICTIF",
+      "first_name": "Eleonore-Anne",
+      "birth_month": 2,
+      "birth_year": 1980
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070002",
+      "denomination": "SARL LOCMARIA IMMO",
+      "legal_form": "SARL",
+      "naf_code": "68.10Z",
+      "status": "ceased",
+      "role": "Co-gérant",
+      "started_on": "2019-06-01",
+      "last_name": "Fictif",
+      "first_name": "Éléonore-Anne",
+      "date_de_naissance": "1980-02"
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070003",
+      "denomination": "SCI HOMONYME BRETAGNE",
+      "legal_form": "SCI",
+      "naf_code": "68.20A",
+      "status": "active",
+      "role": "Gérant",
+      "started_on": "2022-01-10",
+      "last_name": "Fictîf",
+      "first_name": "Éléonore-Anne",
+      "birth_month": 9,
+      "birth_year": 1980
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070004",
+      "denomination": "SAS NAISSANCE INCOMPLETE",
+      "legal_form": "SAS",
+      "naf_code": "68.20B",
+      "status": "active",
+      "role": "Président",
+      "last_name": "Fictîf",
+      "first_name": "Éléonore-Anne",
+      "birth_month": null,
+      "birth_year": 1980
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070005",
+      "denomination": "SCI ANNEE MANQUANTE",
+      "legal_form": "SCI",
+      "naf_code": "68.20B",
+      "status": "active",
+      "role": "Gérant",
+      "last_name": "Fictîf",
+      "first_name": "Éléonore-Anne",
+      "birth_month": 2,
+      "birth_year": null
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070006",
+      "denomination": "SCI PROTEGEE",
+      "legal_form": "SCI",
+      "naf_code": "68.20B",
+      "status": "active",
+      "role": "Gérant",
+      "last_name": "Fictîf",
+      "first_name": "Éléonore-Anne",
+      "date_de_naissance": "[PROTÉGÉ]"
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070007",
+      "denomination": "SCI EXEMPLE",
+      "legal_form": "SCI",
+      "naf_code": "68.20B",
+      "status": "active",
+      "role": "Gérant",
+      "last_name": "Exemple",
+      "first_name": "Camille",
+      "birth_month": 5,
+      "birth_year": 1982
+    },
+    {
+      "person_type": "natural_person",
+      "siren": "560070008",
+      "denomination": "SARL AUTRE PERSONNE",
+      "legal_form": "SARL",
+      "naf_code": "47.11B",
+      "status": "active",
+      "role": "Gérant",
+      "last_name": "Martin",
+      "first_name": "Jean",
+      "birth_month": 4,
+      "birth_year": 1975
+    },
+    {
+      "person_type": "legal_entity",
+      "siren": "560070001",
+      "denomination": "HOLDING BRETONNE SAS",
+      "role": "Directeur Général"
+    }
+  ]
+}

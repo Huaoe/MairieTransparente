@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-16-2026 14:36
-last_updated: 12-16-2026 15:16
+last_updated: 12-16-2026 16:45
 project: MairieTransparente
 project_key: NOKEY
 tracking_system: file-system
@@ -39,7 +39,7 @@ development_status:
   1-1-socle-local-reproductible: backlog
   1-2-recherche-de-commune-publique: review
   1-3-élus-rne-d-auray-traçables: review
-  1-4-liens-élu-dirigeant-stricts: backlog
+  1-4-liens-élu-dirigeant-stricts: review
   1-5-biens-majic-liés-et-surfaces-dédupliquées: backlog
   1-6-fiche-auray-avec-synthèse-et-méthode: backlog
   epic-1-retrospective: optional

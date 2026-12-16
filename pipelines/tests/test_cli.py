@@ -62,3 +62,22 @@ def test_commune_import_rejects_rne_source_file(
 
     assert exit_info.value.code == 2
     assert "--source-file est réservé à l’extraction du RNE." in capsys.readouterr().err
+
+
+def test_dirigeants_extract_rejects_rne_source_file(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(cli, "require_schema", lambda: None)
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["extract", "--source-file", "rne.csv", "dirigeants"])
+
+    assert exit_info.value.code == 2
+    assert "--source-file est réservé à l’extraction du RNE." in capsys.readouterr().err
+
+
+def test_enrich_remains_unimplemented(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(cli, "require_schema", lambda: None)
+    assert cli.main(["enrich"]) == 2
+    assert "n’est pas encore implémentée" in capsys.readouterr().err
