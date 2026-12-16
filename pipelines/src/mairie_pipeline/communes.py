@@ -114,19 +114,18 @@ def import_communes(path: Path | None) -> int:
             )
         source = read_source(path)
         extracted_at = datetime.now(UTC)
-        raw = source.decode("utf-8")
-        communes = parse_communes(json.loads(raw))
+        communes = parse_communes(json.loads(source.decode("utf-8")))
         with engine.begin() as connection:
             connection.execute(text("""
                 INSERT INTO staging.commune_imports
                     (pipeline_run_id, source_url, source_sha256, extracted_at, payload)
-                VALUES (:run_id, :source_url, :sha256, :extracted_at, CAST(:payload AS jsonb))
+                VALUES (:run_id, :source_url, :sha256, :extracted_at, :payload)
             """), {
                 "run_id": run_id,
                 "source_url": SOURCE_URL,
                 "sha256": hashlib.sha256(source).hexdigest(),
                 "extracted_at": extracted_at,
-                "payload": raw,
+                "payload": source,
             })
             connection.execute(text("""
                 INSERT INTO core.communes (

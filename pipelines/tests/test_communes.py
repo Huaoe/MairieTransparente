@@ -1,11 +1,34 @@
+import hashlib
 import json
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
+from pytest import MonkeyPatch
 
+from mairie_pipeline import communes
 from mairie_pipeline.communes import normalize_name, parse_communes
 
 FIXTURE = Path(__file__).with_name("fixtures") / "communes.json"
+
+
+@pytest.fixture
+def connection(monkeypatch: MonkeyPatch) -> MagicMock:
+    monkeypatch.setenv("PIPELINE_DATABASE_URL", "postgresql+psycopg://localhost/tests")
+    engine = MagicMock()
+    monkeypatch.setattr(communes, "create_engine", lambda *args, **kwargs: engine)
+    return engine.begin.return_value.__enter__.return_value
+
+
+def test_archive_preserves_hashed_bytes(connection: MagicMock) -> None:
+    assert communes.import_communes(FIXTURE) == 0
+    archive = next(
+        call.args[1] for call in connection.execute.call_args_list
+        if "INSERT INTO staging.commune_imports" in str(call.args[0])
+    )
+    source = FIXTURE.read_bytes()
+    assert archive["payload"] == source
+    assert archive["sha256"] == hashlib.sha256(source).hexdigest()
 
 
 def test_preserves_official_identifiers_and_optional_fields() -> None:
