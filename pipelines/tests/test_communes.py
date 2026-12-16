@@ -17,8 +17,10 @@ FIXTURE = Path(__file__).with_name("fixtures") / "communes.json"
 def connection(monkeypatch: MonkeyPatch) -> MagicMock:
     monkeypatch.setenv("PIPELINE_DATABASE_URL", "postgresql+psycopg://localhost/tests")
     engine = MagicMock()
+    connection = MagicMock()
+    engine.begin.return_value.__enter__.return_value = connection
     monkeypatch.setattr(communes, "create_engine", lambda *args, **kwargs: engine)
-    return engine.begin.return_value.__enter__.return_value
+    return connection
 
 
 def archived_parameters(connection: MagicMock) -> dict[str, object]:
