@@ -1,6 +1,6 @@
 ---
 name: MairieTransparente
-status: draft
+status: final
 sources:
   - ../../../planning-artifacts/prd-transparence-locale.md
   - ../../../specs/spec-transparence-locale/SPEC.md
@@ -9,7 +9,7 @@ updated: 2026-12-16
 
 # MairieTransparente — Experience Spine
 
-> Version initiale fast path. Les choix non confirmés par Thomas sont traités comme hypothèses de travail et devront être validés avant passage en `status: final`.
+> Version validée par Thomas le 2026-12-16. Les évolutions ultérieures doivent être journalisées dans `.memlog.md` puis reflétées ici et dans `DESIGN.md`.
 
 ## Foundation
 

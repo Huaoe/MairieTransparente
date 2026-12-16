@@ -1,7 +1,7 @@
 ---
 name: MairieTransparente
 description: Interface citoyenne de transparence locale, sobre et data-first, pour explorer des liens publics entre élus, sociétés et parcelles sans produire de verdict.
-status: draft
+status: final
 updated: 2026-12-16
 colors:
   surface-base: '#F7F5EF'
