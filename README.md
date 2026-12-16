@@ -2,7 +2,7 @@
 
 Plateforme citoyenne de transparence locale visant à cartographier les liens publics entre élus municipaux, sociétés/SCI et biens immobiliers détenus par des personnes morales.
 
-> État actuel : **cadrage produit, UX, architecture et découpage epics/stories BMAD finalisés**. Aucun applicatif n'est encore implémenté.
+> État actuel : **socle local disponible**. La recherche, les traitements ETL et les autres fonctionnalités métier restent à implémenter.
 
 ## Vision
 
@@ -73,12 +73,55 @@ Couverture cible MVP : **France métropolitaine + DROM**.
 - **Carte :** fond cadastral DINUM/OpenMapTiles + overlay MVT PostGIS des seules parcelles liées.
 - **Hébergement initial [ASSUMPTION] :** conteneurs Docker sur VPS européen Scaleway ou OVH.
 
-## Installation actuelle
+## Démarrage local
 
-Le dépôt contient le socle BMAD + graft :
+Prérequis : Docker avec Compose v2. L’image PostGIS épinglée pour ce socle est publiée pour Linux amd64 ; sur un hôte ARM, activer l’émulation amd64 et définir `DOCKER_DEFAULT_PLATFORM=linux/amd64`. Node.js, Python et les dépendances sont installés dans les images.
+
+Depuis la racine du dépôt :
 
 ```bash
-npm install
+cp .env.example .env
+# Renseigner les trois mots de passe dans .env, chacun généré par : openssl rand -hex 32
+docker compose --env-file .env -f infra/docker-compose.yml up --build --wait
+curl --fail --show-error http://127.0.0.1:3000/api/health
+docker compose --env-file .env -f infra/docker-compose.yml run --rm pipeline mairie-pipeline --help
 ```
 
-Les sources de l'application, l'ETL et l'infrastructure seront ajoutés après le découpage en epics/stories et le sprint planning BMAD.
+Compose attend PostgreSQL, exécute `alembic upgrade head`, puis démarre Next.js et Caddy. La santé renvoie `{"status":"ok"}`. Le port est configurable par `WEB_PORT` (par défaut 3000). Seul Caddy est exposé sur la boucle locale ; la base n’est pas publiée sur l’hôte.
+
+Les rôles `mairie_migration`, `mairie_pipeline` et `mairie_web` ont des mots de passe distincts. Générer des valeurs hexadécimales (elles sont intégrées aux URI sans échappement). Les mots de passe sont lus à l’initialisation du volume PostgreSQL ; modifier ensuite `.env` ne les renouvelle pas dans la base. Ne pas versionner `.env`. Pour un lancement hors Compose, fournir à chaque processus uniquement son URI : `MIGRATION_DATABASE_URL` et `PIPELINE_DATABASE_URL` au format `postgresql+psycopg://…`, `WEB_DATABASE_URL` au format `postgresql://…`. L’aide de la CLI et la compilation web ne nécessitent pas de connexion.
+
+Démarrer le web avec `npm run dev` ou `npm start` depuis `web/` : leurs précommandes vérifient la révision avant que Next.js n’écoute sur le port.
+
+## Gates locaux
+
+Les commandes suivantes supposent la pile démarrée. Définir l’alias shell, puis lancer chaque contrôle :
+
+```bash
+alias mairie-compose='docker compose --env-file .env -f infra/docker-compose.yml'
+mairie-compose run --rm --no-deps web npm run lint
+mairie-compose run --rm --no-deps web npm run typecheck
+mairie-compose run --rm --no-deps web npm test
+# La construction de l’image web exécute déjà npm run build.
+mairie-compose run --rm --no-deps pipeline ruff check --config pyproject.toml . ../db/migrations
+mairie-compose run --rm --no-deps pipeline mypy src tests ../db/migrations
+mairie-compose run --rm --no-deps pipeline pytest
+bash infra/check-local.sh --env-file .env
+```
+
+Le script vérifie les quatre schémas, les versions PostgreSQL/PostGIS, la santé, l’aide de la CLI et le refus des deux runtimes sur une base temporaire à révision incompatible. Il ne modifie pas la révision de la base de travail.
+
+Sans conteneur, installer les outils dans les versions de `web/.node-version` et `pipelines/.python-version`, puis utiliser `npm ci` depuis `web/` et `uv sync --locked` depuis `pipelines/`. Exécuter les commandes npm dans `web/` et celles de Python avec `uv run --locked` dans `pipelines/`. Pour appliquer le schéma, exécuter depuis `pipelines/` :
+
+```bash
+uv run --locked alembic -c ../db/migrations/alembic.ini upgrade head
+```
+
+## Contrat de données pour les stories suivantes
+
+- Ajouter des migrations ascendantes dans `db/migrations/versions/` ; ne jamais modifier une migration appliquée. Mettre à jour `db/schema-version` dans le même changement. Alembic impose une seule tête ; les deux runtimes refusent les révisions absentes, différentes ou multiples.
+- Le rôle web ne peut lire que le modèle `public` (et sa métadonnée de révision), sans accès aux objets `staging`, `core` ou `ops`. Pour la recherche, exposer `public.communes` par `/api/v1/communes/search` ; requêtes SQL paramétrées côté serveur via `web/lib/schema.ts`.
+- Pour le RNE, maintenir les données brutes/restreintes dans `staging`, les entités normalisées dans `core` et une projection sûre dans `public`. Les lignes métier publiées portent `pipeline_run_id` référençant `ops.pipeline_runs.id` (UUID), `source_key` et `source_published_at` ou `source_extracted_at`. La table de suivi est prête ; le premier traitement effectif devra écrire l’état de son run et définir ses clés de rejeu.
+- `mairie-pipeline --help` expose les cinq commandes. Sans traitement métier, les étapes vérifient la révision puis signalent explicitement qu’elles ne sont pas encore implémentées ; aucun run fictif n’est enregistré.
+
+Arrêter l’environnement sans effacer les données : `docker compose --env-file .env -f infra/docker-compose.yml down`. Pour la production, le stockage, les sauvegardes hors conteneur et le déploiement en UE restent à configurer.
