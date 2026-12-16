@@ -25,7 +25,7 @@ export default function MethodologyPage() {
       </section>
       <section className="methodology-section" aria-labelledby="surfaces">
         <h2 id="surfaces" className="type-section">Surface foncière identifiée</h2>
-        <p>Les fichiers MAJIC de la DGFiP permettent de relier des droits cadastraux aux sociétés par SIREN. Un droit ne signifie pas toujours que la société est propriétaire. La contenance connue de chaque parcelle est comptée une seule fois, même si plusieurs élus ou sociétés y sont liés. La surface des locaux n’est pas fournie et n’est pas estimée.</p>
+        <p>Les fichiers MAJIC de la DGFiP permettent de relier des droits cadastraux aux sociétés par SIREN. Un droit ne signifie pas toujours que la société est propriétaire. La contenance connue d’une parcelle compte une seule fois si une société liée détient un droit sur la parcelle elle-même. Un droit sur un local seul ne suffit pas, même si la contenance de la parcelle est connue. La surface des locaux n’est pas fournie et n’est pas estimée.</p>
       </section>
       <section className="methodology-section" aria-labelledby="dates">
         <h2 id="dates" className="type-section">Dates et disponibilité</h2>

@@ -186,6 +186,8 @@ La source est le [jeu ouvert de la DGFiP](https://www.data.gouv.fr/datasets/fich
 
 Les droits ne sortent du modèle interne qu’avec un SIREN exact de neuf chiffres et un lien accepté. La synthèse additionne la **contenance cadastrale connue une fois par IDU**, même si plusieurs sociétés, élus, droits ou subdivisions concernent la parcelle. Seule la contenance totale de la parcelle est retenue ; ni les surfaces des subdivisions fiscales ni une estimation de la surface des locaux ne sont ajoutées. Un droit enregistré ne désigne pas nécessairement un propriétaire.
 
+La contenance ne compte que si un droit sur la parcelle elle-même est rattaché à un lien accepté. Un droit sur un local seul conserve sa référence parcellaire, mais ne contribue pas au total, même si la contenance de la parcelle est connue.
+
 Le nouvel enrichissement est invisible jusqu’à `publish`. Si la publication RNE ou matching change, un enrichissement incompatible devient indisponible. La synthèse renvoie `null` si une publication compatible manque et zéro si une source a été publiée mais ne donne aucun lien ou aucune surface identifiée. Les métadonnées DGFiP distinguent le millésime (`source_date`) de la collecte (`source_extracted_at`).
 
 Pour un contrôle positif de bout en bout, utiliser **une autre base locale** : importer le référentiel, publier le RNE de `tests/rne-auray.csv` et les dirigeants synthétiques, puis lancer `enrich --fixture tests/fixtures/majic-parcelles-56.csv tests/fixtures/majic-locaux-56.csv` et publier. La fixture utilise les mêmes en-têtes que les fichiers DGFiP ; ses adresses et surfaces ne sont pas des preuves réelles.

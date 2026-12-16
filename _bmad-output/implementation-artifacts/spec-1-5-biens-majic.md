@@ -76,6 +76,8 @@ context:
 
 Les fichiers du [catalogue DGFiP](https://www.data.gouv.fr/datasets/fichiers-des-locaux-et-des-parcelles-des-personnes-morales/) sont accessibles sans compte : `PM_26_NB_560.csv` (1 896 lignes Auray) et `PM_26_B_560.csv` (5 938). Ancrer le millésime au 1er janvier 2026. Le CSV parcellaire distingue deux colonnes « Contenance » : seule la première est la surface totale de la parcelle (centiares, soit m²). Les locaux ne donnent pas de surface. Publier le type de droit DGFiP sans l’assimiler systématiquement à la propriété.
 
+La contenance n’entre dans le total communal que si au moins un droit sur la parcelle est rattaché à un lien accepté par SIREN exact. Un droit sur un local seul ne vaut pas droit sur le terrain : sa référence parcellaire reste publiée, mais sa contenance ne compte pas, même si elle est connue dans le fichier parcellaire.
+
 ## Verification
 
 - Compose sur base vide et `infra/check-local.sh` ; lint, typecheck, tests et build web ; Ruff, mypy et pytest avec PostgreSQL.
