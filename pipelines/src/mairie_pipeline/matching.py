@@ -513,7 +513,7 @@ def publish(engine: Engine, run_id: UUID) -> None:
         active_rne_run: UUID | None = connection.execute(
             text("""
                 SELECT pipeline_run_id FROM core.rne_publication
-                WHERE code_insee = :code_insee
+                WHERE code_insee = :code_insee FOR SHARE
             """),
             {"code_insee": row["code_insee"]},
         ).scalar_one_or_none()
