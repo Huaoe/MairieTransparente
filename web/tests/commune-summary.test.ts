@@ -37,6 +37,22 @@ test("distingue publication sans lien et publication incomplète", async () => {
   ]);
 });
 
+test("distingue le millésime DGFiP de l’extraction et signale les jeux de test", () => {
+  const { inpi, dgfip } = loadedSummary.meta.sources;
+  assert.ok(inpi && dgfip);
+  const view = presentSummary({
+    ...loadedSummary,
+    meta: { sources: {
+      ...loadedSummary.meta.sources,
+      inpi: { ...inpi, source_key: "fixture_inpi_auray" },
+      dgfip: { ...dgfip, source_date: "2026-01-01" },
+    } },
+  });
+  assert.match(view.sources[1].label, /jeu de test/);
+  assert.equal(view.sources[2].dateLabel, "5 octobre 2026");
+  assert.equal(view.sources[2].sourceDateLabel, "1 janvier 2026");
+});
+
 test("refuse les codes invalides et répond proprement aux absences et pannes", async () => {
   const [invalid, missing, failed] = await Promise.all([
     getCommuneSummary("56-007", async () => assert.fail("lecture inattendue")),

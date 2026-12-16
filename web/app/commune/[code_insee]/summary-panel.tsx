@@ -66,12 +66,17 @@ export function CommuneSummaryPanel({ code }: { code: string }) {
         <section className="summary-block" aria-labelledby="sources">
           <h2 id="sources" className="type-section">Sources et dates d’extraction</h2>
           <ul className="summary-sources">
-            {summary.sources.map(({ key, label, url, extractedAt, dateLabel }) => (
+            {summary.sources.map(({ key, label, url, extractedAt, dateLabel, sourceDate, sourceDateLabel }) => (
               <li className="card-synthesis" key={key}>
                 <a className="source-link type-meta" href={url}>{label}</a>
                 <span className="source-date type-meta">
                   {extractedAt ? <>Extrait le <time dateTime={extractedAt}>{dateLabel}</time></> : dateLabel}
                 </span>
+                {sourceDate && (
+                  <span className="source-date type-meta">
+                    Situation au <time dateTime={sourceDate}>{sourceDateLabel}</time>
+                  </span>
+                )}
               </li>
             ))}
           </ul>

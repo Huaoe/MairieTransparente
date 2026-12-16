@@ -153,7 +153,7 @@ uv run --locked alembic -c ../db/migrations/alembic.ini upgrade head
 - Pour l’enrichissement MAJIC (1.5), consommer les liens acceptés via `public.official_company_links` (ou `core.official_company_link` pour le run publié actif dans `core.match_publication`) en joignant sur `siren` exact (9 chiffres, indexé). Chaque lien porte `official_id`, `siren`, `role`, `started_on`, `matching_rule_version`, `pipeline_run_id`, `source_key` et `source_extracted_at`.
 - Pour la synthèse (1.6), compter `public.elected_officials` avec `code_insee = '56007'` pour le total d’élus, `COUNT(DISTINCT official_id)` dans `public.official_company_links` pour les élus ayant au moins un mandat privé, et `COUNT(DISTINCT siren)` pour les sociétés liées. Joindre `public.elected_mandates.official_id` à `public.elected_officials.id` pour les mandats municipaux (distincts des mandats privés). Les vues publiques n’exposent aucun champ de naissance ni aucun candidat incertain (`core.match_audit` reste interne).
 - Pour l’extracteur national dirigeants (5.1), implémenter le protocole `OfficerSource` (`pipelines/src/mairie_pipeline/officers.py`) : propriété `source_key -> str` et méthode `extract(code_insee: str) -> OfficerExtract` renvoyant `code_insee`, `source_key`, `source_url`, `source_sha256` et `raw_rows` (dictionnaires de candidats avec `siren`, `denomination`, `role`, `last_name`, `first_name`, `birth_month`/`birth_year` ou `date_de_naissance` au format `AAAA-MM`, et en option `legal_form`, `naf_code`, `status`, `started_on`, `person_type`). Le moteur `matching.py` reste inchangé.
-- `enrich` n’est pas encore implémentée (code retour 2) et vérifie la révision avant traitement.
+- Pour la carte et les fiches, lire `public.property_rights` et `public.majic_parcels`. Relier un droit aux élus via `public.official_company_links` par `(match_run_id, siren)` côté MAJIC et `(pipeline_run_id, siren)` côté liens. La vue des parcelles contient une ligne par IDU et par commune publiée.
 
 ## Rapprochement strict élu-dirigeant d’Auray
 
@@ -168,6 +168,27 @@ mairie-compose run --rm --no-deps pipeline mairie-pipeline publish --run-id "$MA
 ```
 
 Par défaut, `extract dirigeants` utilise la fixture versionnée `pipelines/fixtures/auray_company_officers.json` (passer `--input <fichier.json>` pour rejouer un autre export). `match` cible automatiquement le run RNE publié actif pour la commune (ou `--rne-run-id <uuid>`). Seules les concordances exactes sur `(last_name_normalized, first_name_normalized, birth_month, birth_year)` créent un lien dans `core.official_company_link` avec la version de règle `strict-name-first-birth-ym-v1` ; les homonymes à mois/année distincts et les candidats sans mois ou année de naissance sont consignés uniquement dans `core.match_audit` (inaccessible au rôle `mairie_web`).
+
+L’extracteur INPI officiel est prévu en Story 5.1. Un résultat obtenu avec les dirigeants synthétiques ne mesure pas les mandats privés réels d’Auray, même si le RNE et la DGFiP utilisés sont officiels. Réserver les témoins positifs à une base de test isolée : les sources synthétiques INPI et MAJIC y sont étiquetées `fixture_…` et affichées comme jeux de test.
+
+## Enrichissement MAJIC d’Auray
+
+Après publication du rapprochement, lancer :
+
+```bash
+mairie-compose run --rm --no-deps pipeline mairie-pipeline enrich
+read -r MAJIC_RUN_ID  # Coller l’UUID pipeline_run_id renvoyé par enrich.
+mairie-compose run --rm --no-deps pipeline mairie-pipeline publish --run-id "$MAJIC_RUN_ID"
+curl --fail http://127.0.0.1:3000/api/v1/communes/56007/summary
+```
+
+La source est le [jeu ouvert de la DGFiP](https://www.data.gouv.fr/datasets/fichiers-des-locaux-et-des-parcelles-des-personnes-morales/), situation au **1er janvier 2026** : archive [parcelles 31 à 60](https://data.economie.gouv.fr/api/v2/catalog/datasets/fichiers-des-locaux-et-des-parcelles-des-personnes-morales/attachments/fichier_des_parcelles_31_a_60_situation_2026zip?download=1) et archive [locaux](https://data.economie.gouv.fr/api/v2/catalog/datasets/fichiers-des-locaux-et-des-parcelles-des-personnes-morales/attachments/fichiers_des_locaux_situation_2026zip?download=1). Le pipeline vérifie les deux empreintes d’archive, lit seulement `PM_26_NB_560.csv` et `PM_26_B_560.csv`, puis conserve les lignes brutes d’Auray. `enrich --archives PARCELLES.zip LOCAUX.zip` (fichiers à monter dans le conteneur) rejoue ces mêmes archives vérifiées sans réseau. Un rejeu du même contenu communal dans un autre ordre retrouve le même run pour le même rapprochement actif.
+
+Les droits ne sortent du modèle interne qu’avec un SIREN exact de neuf chiffres et un lien accepté. La synthèse additionne la **contenance cadastrale connue une fois par IDU**, même si plusieurs sociétés, élus, droits ou subdivisions concernent la parcelle. Seule la contenance totale de la parcelle est retenue ; ni les surfaces des subdivisions fiscales ni une estimation de la surface des locaux ne sont ajoutées. Un droit enregistré ne désigne pas nécessairement un propriétaire.
+
+Le nouvel enrichissement est invisible jusqu’à `publish`. Si la publication RNE ou matching change, un enrichissement incompatible devient indisponible. La synthèse renvoie `null` si une publication compatible manque et zéro si une source a été publiée mais ne donne aucun lien ou aucune surface identifiée. Les métadonnées DGFiP distinguent le millésime (`source_date`) de la collecte (`source_extracted_at`).
+
+Pour un contrôle positif de bout en bout, utiliser **une autre base locale** : importer le référentiel, publier le RNE de `tests/rne-auray.csv` et les dirigeants synthétiques, puis lancer `enrich --fixture tests/fixtures/majic-parcelles-56.csv tests/fixtures/majic-locaux-56.csv` et publier. La fixture utilise les mêmes en-têtes que les fichiers DGFiP ; ses adresses et surfaces ne sont pas des preuves réelles.
 
 ## Import RNE d’Auray
 

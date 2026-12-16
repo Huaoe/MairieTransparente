@@ -27,6 +27,7 @@ Permettre au public de rechercher Auray (56007), d'ouvrir sa fiche communale et 
 - Next.js et postgres.js utilisent des requêtes paramétrées pour les endpoints internes au site, sous /api/v1. Le navigateur ne se connecte ni à la base ni aux sources externes pour la recherche. Les listes sont bornées ; les erreurs n'exposent pas les détails internes.
 - PostgreSQL/PostGIS est l'unique magasin de vérité. Alembic fournit des migrations ascendantes ; les deux runtimes vérifient la révision au démarrage.
 - Le lien élu-dirigeant exige l'égalité du nom et du prénom normalisés et du mois et de l'année de naissance. Le rattachement de biens se fait par SIREN exact ; les agrégats de surfaces dédupliquent les parcelles.
+- L'enrichissement ne consomme que les liens acceptés. Les agrégats publient la lignée des sources et ne doivent pas confondre l'absence d'une publication et l'absence de résultat après traitement.
 
 ## UX & Interaction Patterns
 

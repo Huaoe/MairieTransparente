@@ -34,11 +34,16 @@ export function presentSummary(summary: CommuneSummary) {
       };
     }),
     sources: sources.map((source) => {
-      const extractedAt = summary.meta.sources[source.key]?.source_extracted_at;
+      const metadata = summary.meta.sources[source.key];
+      const extractedAt = metadata?.source_extracted_at;
+      const sourceDate = metadata?.source_date;
       return {
         ...source,
+        label: metadata?.source_key.startsWith("fixture_") ? `${source.label} (jeu de test)` : source.label,
         extractedAt,
         dateLabel: extractedAt ? date.format(new Date(extractedAt)) : "Non disponible",
+        sourceDate,
+        sourceDateLabel: sourceDate ? date.format(new Date(sourceDate)) : undefined,
       };
     }),
     empty: summary.data.linked_companies_count === 0,
