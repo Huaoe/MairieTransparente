@@ -2,7 +2,7 @@
 
 Plateforme citoyenne de transparence locale visant à cartographier les liens publics entre élus municipaux, sociétés/SCI et biens immobiliers détenus par des personnes morales.
 
-> État actuel : **cadrage produit BMAD initialisé**. Aucun applicatif n'est encore implémenté.
+> État actuel : **cadrage produit, UX et architecture BMAD finalisés**. Aucun applicatif n'est encore implémenté.
 
 ## Vision
 
@@ -41,32 +41,35 @@ Couverture cible MVP : **France métropolitaine + DROM**.
 | [`_bmad-output/specs/spec-transparence-locale/evolutions-post-mvp.md`](./_bmad-output/specs/spec-transparence-locale/evolutions-post-mvp.md) | V2+ : DVF, GPU, holdings, exports |
 | [`_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/DESIGN.md`](./_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/DESIGN.md) | Direction visuelle UX validée |
 | [`_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md`](./_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md) | Architecture d'information, comportements, états et parcours validés |
+| [`_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-SPINE.md`](./_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-SPINE.md) | Spine technique final : invariants, décisions d'architecture, stack et seed structurel |
+| [`_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-EXPLIQUEE.md`](./_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-EXPLIQUEE.md) | Synthèse lisible de l'architecture pour décideur et équipe |
 
 ## Processus BMAD préparé
 
 1. **Spécification — initialisée** : transformer le PRD en `SPEC.md` + compagnons.
 2. **Élicitation — non retenue pour l'instant** : Thomas a choisi de garder le cadrage initial ; elle reste disponible pour challenger les questions ouvertes.
 3. **UX — validée** : `DESIGN.md` et `EXPERIENCE.md` sont `status: final`.
-4. **Architecture — prochaine étape** : utiliser `bmad-architecture` pour décider frontend, backend, ETL, PostGIS, tuiles cadastrales et hébergement.
-5. **Épics et stories** : utiliser `bmad-create-epics-and-stories` pour découper le MVP en stories indépendamment livrables.
+4. **Architecture — finalisée** : `ARCHITECTURE-SPINE.md` est `status: final` et accompagnée d'une synthèse lisible.
+5. **Épics et stories — prochaine étape** : utiliser `bmad-create-epics-and-stories` pour découper le MVP en stories indépendamment livrables.
 6. **Sprint planning** : utiliser `bmad-sprint-planning` pour ordonner les stories et initialiser le statut sprint.
 7. **Build** : utiliser `bmad-build` ou `bmad-build-auto`, en passant systématiquement par `graft` conformément à [`AGENTS.md`](./AGENTS.md).
 8. **Revue** : utiliser `bmad-code-review` puis `bmad-retrospective` après chaque epic ou release.
 
 ## Questions ouvertes à trancher
 
-- Confirmer **Next.js/React** plutôt que Vue.js.
-- Vérifier si l'accès MAJIC/DGFiP public suffit ou si une licence/demande spécifique est nécessaire.
-- Choisir la cadence de rafraîchissement MVP : mensuelle ou trimestrielle.
+- Vérifier l'accès INPI/SFTP et les champs dirigeants réellement disponibles pour le matching strict à l'échelle nationale.
+- Choisir le budget/provider exact : VPS simple, base managée européenne ou Supabase.
+- Choisir la cadence de rafraîchissement MVP après mesure de la première passe nationale : mensuelle ou trimestrielle.
 - Définir le périmètre élargi : EPCI, département, ou les deux.
+- Nommer le propriétaire humain et la durée de conservation des demandes de rectification avant production.
 
-## Stack cible proposée
+## Stack cible retenue
 
-- **Frontend :** Next.js/React ou Vue.js, Tailwind CSS, MapLibre GL JS.
-- **Backend/data :** Python, Pandas, GeoPandas, SQLAlchemy.
-- **Base :** PostgreSQL + PostGIS.
-- **Carte :** Cadastre Etalab, OpenStreetMap, PMTiles ou tuiles vectorielles selon l'architecture retenue.
-- **Hébergement :** Union Européenne, Scaleway ou OVH.
+- **Frontend/API :** Next.js, React, TypeScript, Tailwind CSS, MapLibre GL JS.
+- **Backend/data :** Python, pandas, GeoPandas, SQLAlchemy, Alembic.
+- **Base :** PostgreSQL + PostGIS, accès web via postgres.js.
+- **Carte :** fond cadastral DINUM/OpenMapTiles + overlay MVT PostGIS des seules parcelles liées.
+- **Hébergement initial [ASSUMPTION] :** conteneurs Docker sur VPS européen Scaleway ou OVH.
 
 ## Installation actuelle
 
@@ -76,4 +79,4 @@ Le dépôt contient le socle BMAD + graft :
 npm install
 ```
 
-Les sources de l'application, l'ETL et l'infrastructure seront ajoutés après les étapes UX/architecture BMAD.
+Les sources de l'application, l'ETL et l'infrastructure seront ajoutés après le découpage en epics/stories et le sprint planning BMAD.
