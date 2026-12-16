@@ -3,7 +3,7 @@
 from alembic import op
 
 revision = "0006_commune_summary"
-down_revision = "0003_elus_rne"
+down_revision = "0004_liens_elu_dirigeant"
 branch_labels = None
 depends_on = None
 

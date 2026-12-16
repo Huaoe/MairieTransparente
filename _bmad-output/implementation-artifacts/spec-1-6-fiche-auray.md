@@ -43,7 +43,7 @@ La recherche ouvre une fiche sans synthèse. Afficher quatre indicateurs, leurs 
 
 ## Tasks & Acceptance
 
-- [x] `db/migrations/versions/0006_commune_summary.py`, `db/schema-version` : vue par commune, chaînée sur `0003_elus_rne`, ascendante seulement. Rechaîner si nécessaire à l'intégration.
+- [x] `db/migrations/versions/0006_commune_summary.py`, `db/schema-version` : vue par commune, chaînée sur `0004_liens_elu_dirigeant` après fusion de `main`, ascendante seulement.
 - [x] `web/lib/commune-summary.ts`, `web/app/api/v1/communes/[code_insee]/summary/route.ts` : lecture paramétrée de la vue, validation, typage et enveloppe.
 - [x] `web/app/commune/[code_insee]/`, `web/app/methodologie/`, `web/app/globals.css` : charger la synthèse par l'API sans bloquer le reste. Appliquer Public Sans, valeurs tabulaires, cartes, bandeau ambre, liens info et primitives de filtres.
 - [x] `web/tests/` : fixtures chargée, vide, incomplète et échec/reprise ; couvrir l'enveloppe et la distinction zéro/null dans la suite existante.
