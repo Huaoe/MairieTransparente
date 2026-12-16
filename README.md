@@ -89,6 +89,8 @@ docker compose --env-file .env -f infra/docker-compose.yml run --rm pipeline mai
 
 Compose attend PostgreSQL, exécute `alembic upgrade head`, puis démarre Next.js et Caddy. La santé renvoie `{"status":"ok"}`. Le port est configurable par `WEB_PORT` (par défaut 3000). Seul Caddy est exposé sur la boucle locale ; la base n’est pas publiée sur l’hôte.
 
+Pour isoler les conteneurs, le volume de base de données et le port HTTP, définir un `COMPOSE_PROJECT_NAME` et un `WEB_PORT` distincts dans le `.env` de chaque copie du dépôt (clone ou worktree).
+
 Les rôles `mairie_migration`, `mairie_pipeline` et `mairie_web` ont des mots de passe distincts. Générer des valeurs hexadécimales (elles sont intégrées aux URI sans échappement). Les mots de passe sont lus à l’initialisation du volume PostgreSQL ; modifier ensuite `.env` ne les renouvelle pas dans la base. Ne pas versionner `.env`. Pour un lancement hors Compose, fournir à chaque processus uniquement son URI : `MIGRATION_DATABASE_URL` et `PIPELINE_DATABASE_URL` au format `postgresql+psycopg://…`, `WEB_DATABASE_URL` au format `postgresql://…`. L’aide de la CLI et la compilation web ne nécessitent pas de connexion.
 
 Démarrer le web avec `npm run dev` ou `npm start` depuis `web/` : leurs précommandes vérifient la révision avant que Next.js n’écoute sur le port.
