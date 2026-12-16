@@ -107,11 +107,20 @@ mairie-compose run --rm --no-deps web npm test
 # La construction de l’image web exécute déjà npm run build.
 mairie-compose run --rm --no-deps pipeline ruff check --config pyproject.toml . ../db/migrations
 mairie-compose run --rm --no-deps pipeline mypy src tests ../db/migrations
-mairie-compose run --rm --no-deps pipeline pytest
+mairie-compose exec -T db psql -v ON_ERROR_STOP=1 -U mairie_migration -d postgres \
+  -c 'CREATE DATABASE mairie_rne_tests'
+mairie-compose run --rm --no-deps migrate sh -ec '
+  export MIGRATION_DATABASE_URL="${MIGRATION_DATABASE_URL%/*}/mairie_rne_tests"
+  exec alembic -c ../db/migrations/alembic.ini upgrade head
+'
+mairie-compose run --rm --no-deps pipeline sh -ec '
+  export RNE_TEST_DATABASE_URL="${PIPELINE_DATABASE_URL%/*}/mairie_rne_tests"
+  exec pytest
+'
 bash infra/check-local.sh --env-file .env
 ```
 
-Le script vérifie les quatre schémas, les versions PostgreSQL/PostGIS, la santé, l’aide de la CLI et le refus des deux runtimes sur une base temporaire à révision incompatible. Il ne modifie pas la révision de la base de travail.
+Créer la base dédiée `mairie_rne_tests` une fois par pile locale : pytest y publie la fixture et ne touche pas à la base de travail. Le script vérifie les quatre schémas, les versions PostgreSQL/PostGIS, la santé, l’aide de la CLI et le refus des deux runtimes sur une autre base temporaire à révision incompatible.
 
 Sans conteneur, installer les outils dans les versions de `web/.node-version` et `pipelines/.python-version`, puis utiliser `npm ci` depuis `web/` et `uv sync --locked` depuis `pipelines/`. Exécuter les commandes npm dans `web/` et celles de Python avec `uv run --locked` dans `pipelines/`. Pour appliquer le schéma, exécuter depuis `pipelines/` :
 
@@ -123,7 +132,23 @@ uv run --locked alembic -c ../db/migrations/alembic.ini upgrade head
 
 - Ajouter des migrations ascendantes dans `db/migrations/versions/` ; ne jamais modifier une migration appliquée. Mettre à jour `db/schema-version` dans le même changement. Alembic impose une seule tête ; les deux runtimes refusent les révisions absentes, différentes ou multiples.
 - Le rôle web ne peut lire que le modèle `public` (et sa métadonnée de révision), sans accès aux objets `staging`, `core` ou `ops`. Pour la recherche, exposer `public.communes` par `/api/v1/communes/search` ; requêtes SQL paramétrées côté serveur via `web/lib/schema.ts`.
-- Pour le RNE, maintenir les données brutes/restreintes dans `staging`, les entités normalisées dans `core` et une projection sûre dans `public`. Les lignes métier publiées portent `pipeline_run_id` référençant `ops.pipeline_runs.id` (UUID), `source_key` et `source_published_at` ou `source_extracted_at`. La table de suivi est prête ; le premier traitement effectif devra écrire l’état de son run et définir ses clés de rejeu.
-- `mairie-pipeline --help` expose les cinq commandes. Sans traitement métier, les étapes vérifient la révision puis signalent explicitement qu’elles ne sont pas encore implémentées ; aucun run fictif n’est enregistré.
+- Pour le rapprochement strict (1.4), lire `core.elected_official` pour le run ciblé : `last_name_normalized`, `first_name_normalized`, `birth_month` et `birth_year`. La normalisation replie la casse, retire les accents et réduit les espaces, sans retirer les tirets. Un mois ou une année absent interdit le rapprochement strict. L’UUID de l’élu est stable lors du rejeu du même run, pas entre deux instantanés différents.
+- Pour la synthèse (1.6), compter `public.elected_officials` avec `code_insee = '56007'`. Joindre `public.elected_mandates.official_id` à `public.elected_officials.id` pour les mandats municipaux. Ceux-ci ne constituent pas des mandats privés. Les deux vues exposent le dernier run explicitement publié avec `pipeline_run_id`, `source_key` et `source_extracted_at`, sans aucun champ de naissance.
+- `match` et `enrich` ne sont pas encore implémentées. Comme les autres étapes, elles vérifient la révision avant traitement.
+
+## Import RNE d’Auray
+
+Sur la pile locale démarrée, utiliser l’alias `mairie-compose` ci-dessus :
+
+```bash
+mairie-compose run --rm --no-deps pipeline mairie-pipeline extract
+read -r RUN_ID  # Coller l’UUID pipeline_run_id renvoyé par extract.
+mairie-compose run --rm --no-deps pipeline mairie-pipeline normalize --run-id "$RUN_ID"
+mairie-compose run --rm --no-deps pipeline mairie-pipeline publish --run-id "$RUN_ID"
+```
+
+`extract` télécharge le [CSV national des conseillers municipaux](https://www.data.gouv.fr/api/1/datasets/r/d5f400de-ae3f-4966-8cb6-a85c70c6c24a) et ne conserve que les lignes brutes d’Auray dans `staging.rne_snapshot`, avec l’URL résolue, la date d’extraction et l’empreinte du fichier. `extract --source-file tests/rne-auray.csv` utilise la fixture synthétique embarquée. Les mêmes octets pour la même source et commune retrouvent le même run ; de nouveaux octets préparent un nouveau run sans modifier les vues avant `publish`. La publication explicite d’un run normalisé antérieur restaure son instantané.
+
+Pour le test PostgreSQL de rejeu dans pytest, fournir `RNE_TEST_DATABASE_URL` avec le rôle pipeline sur une base **de test dédiée et migrée** : le test publie sa fixture pour Auray.
 
 Arrêter l’environnement sans effacer les données : `docker compose --env-file .env -f infra/docker-compose.yml down`. Pour la production, le stockage, les sauvegardes hors conteneur et le déploiement en UE restent à configurer.
