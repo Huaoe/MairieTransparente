@@ -501,7 +501,7 @@ def publish(engine: Engine, run_id: UUID) -> None:
     with engine.begin() as connection:
         row = connection.execute(
             text("""
-                SELECT code_insee, matched_at FROM core.match_run
+                SELECT code_insee, rne_run_id, matched_at FROM core.match_run
                 WHERE pipeline_run_id = :run_id FOR UPDATE
             """),
             {"run_id": run_id},
@@ -510,6 +510,17 @@ def publish(engine: Engine, run_id: UUID) -> None:
             raise MatchError("Run de rapprochement inconnu : lancer match d’abord.")
         if row["matched_at"] is None:
             raise MatchError("Run de rapprochement incomplet : relancer match.")
+        active_rne_run: UUID | None = connection.execute(
+            text("""
+                SELECT pipeline_run_id FROM core.rne_publication
+                WHERE code_insee = :code_insee
+            """),
+            {"code_insee": row["code_insee"]},
+        ).scalar_one_or_none()
+        if active_rne_run != row["rne_run_id"]:
+            raise MatchError(
+                "Le run RNE ciblé par ce rapprochement n’est pas le run RNE publié actif."
+            )
         connection.execute(
             text("""
                 INSERT INTO core.match_publication (code_insee, pipeline_run_id)

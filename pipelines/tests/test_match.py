@@ -314,3 +314,42 @@ def test_unpublished_match_does_not_overwrite_published_company_details(
         assert row["company_denomination"] == "SCI RENOMMEE NON PUBLIEE"
         assert row["company_status"] == "ceased"
         assert row["pipeline_run_id"] == match_2
+
+
+def test_publish_rejects_match_targeting_inactive_rne_snapshot(
+    match_database: Engine, capsys: CaptureFixture[str], tmp_path: Path,
+) -> None:
+    def run_json(*args: str) -> dict[str, object]:
+        assert cli.main(list(args)) == 0
+        result: dict[str, object] = json.loads(capsys.readouterr().out)
+        return result
+
+    rne_1 = UUID(str(run_json("extract", "--source-file", str(RNE_CSV))["pipeline_run_id"]))
+    run_json("normalize", "--run-id", str(rne_1))
+    run_json("publish", "--run-id", str(rne_1))
+
+    off_id = UUID(str(run_json("extract", "dirigeants")["pipeline_run_id"]))
+    match_1 = UUID(str(run_json("match", "--run-id", str(off_id))["pipeline_run_id"]))
+    run_json("publish", "--run-id", str(match_1))
+
+    second_csv = tmp_path / "rne-auray-v2.csv"
+    second_csv.write_bytes(RNE_CSV.read_bytes() + b"\n")
+    rne_2 = UUID(str(run_json("extract", "--source-file", str(second_csv))["pipeline_run_id"]))
+    run_json("normalize", "--run-id", str(rne_2))
+    match_2 = UUID(
+        str(
+            run_json("match", "--run-id", str(off_id), "--rne-run-id", str(rne_2))[
+                "pipeline_run_id"
+            ]
+        )
+    )
+
+    assert cli.main(["publish", "--run-id", str(match_2)]) == 1
+    assert "pas le run RNE publié actif" in capsys.readouterr().err
+
+    with match_database.connect() as connection:
+        visible: int = connection.execute(
+            text("SELECT count(*) FROM public.official_company_links WHERE pipeline_run_id = :id"),
+            {"id": match_1},
+        ).scalar_one()
+        assert visible == 2
