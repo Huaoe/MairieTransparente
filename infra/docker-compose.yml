@@ -1,0 +1,75 @@
+x-pipeline: &pipeline
+  image: mairie-pipeline:local
+  build:
+    context: ..
+    dockerfile: pipelines/Dockerfile
+
+services:
+  db:
+    image: postgis/postgis:17-3.7@sha256:09c7e577b69120e6895815344fde4ab2dbf985e499175354c36806dd36a26d28
+    environment:
+      POSTGRES_DB: mairie
+      POSTGRES_USER: mairie_migration
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Renseigner POSTGRES_PASSWORD}"
+      PIPELINE_DB_PASSWORD: "${PIPELINE_DB_PASSWORD:?Renseigner PIPELINE_DB_PASSWORD}"
+      WEB_DB_PASSWORD: "${WEB_DB_PASSWORD:?Renseigner WEB_DB_PASSWORD}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/01-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mairie_migration", "-d", "mairie"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *pipeline
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIGRATION_DATABASE_URL: "postgresql+psycopg://mairie_migration:${POSTGRES_PASSWORD}@db/mairie"
+    command: ["alembic", "-c", "../db/migrations/alembic.ini", "upgrade", "head"]
+
+  web:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      WEB_DATABASE_URL: "postgresql://mairie_web:${WEB_DB_PASSWORD}@db/mairie"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 6s
+      retries: 20
+      start_period: 5s
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 3s
+      timeout: 6s
+      retries: 10
+
+  pipeline:
+    <<: *pipeline
+    profiles: ["etl"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PIPELINE_DATABASE_URL: "postgresql+psycopg://mairie_pipeline:${PIPELINE_DB_PASSWORD}@db/mairie"
+
+volumes:
+  postgres-data:
