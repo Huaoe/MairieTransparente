@@ -391,26 +391,25 @@ def run_match(
             connection.execute(
                 text("""
                     INSERT INTO core.company
-                        (siren, denomination, legal_form, naf_code, status,
-                         pipeline_run_id, source_key, source_extracted_at)
-                    VALUES (:siren, :denomination, :legal_form, :naf_code, :status,
-                            :run_id, :source_key, :source_extracted_at)
-                    ON CONFLICT (siren) DO UPDATE SET
+                        (pipeline_run_id, siren, denomination, legal_form, naf_code, status,
+                         source_key, source_extracted_at)
+                    VALUES (:run_id, :siren, :denomination, :legal_form, :naf_code, :status,
+                            :source_key, :source_extracted_at)
+                    ON CONFLICT (pipeline_run_id, siren) DO UPDATE SET
                         denomination = EXCLUDED.denomination,
                         legal_form = EXCLUDED.legal_form,
                         naf_code = EXCLUDED.naf_code,
                         status = EXCLUDED.status,
-                        pipeline_run_id = EXCLUDED.pipeline_run_id,
                         source_key = EXCLUDED.source_key,
                         source_extracted_at = EXCLUDED.source_extracted_at
                 """),
                 {
+                    "run_id": match_run_id,
                     "siren": cand.siren,
                     "denomination": cand.company_denomination,
                     "legal_form": cand.company_legal_form,
                     "naf_code": cand.company_naf_code,
                     "status": cand.company_status,
-                    "run_id": match_run_id,
                     "source_key": source_key,
                     "source_extracted_at": source_extracted_at,
                 },

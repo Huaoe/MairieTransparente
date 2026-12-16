@@ -23,18 +23,6 @@ def upgrade() -> None:
         )
     """)
     op.execute("""
-        CREATE TABLE core.company (
-            siren char(9) PRIMARY KEY CHECK (siren ~ '^[0-9]{9}$'),
-            denomination text NOT NULL,
-            legal_form text,
-            naf_code text,
-            status text CHECK (status IS NULL OR status IN ('active', 'ceased')),
-            pipeline_run_id uuid NOT NULL REFERENCES ops.pipeline_runs (id),
-            source_key text NOT NULL,
-            source_extracted_at timestamptz NOT NULL
-        )
-    """)
-    op.execute("""
         CREATE TABLE core.match_run (
             pipeline_run_id uuid PRIMARY KEY REFERENCES ops.pipeline_runs (id),
             code_insee varchar(5) NOT NULL,
@@ -51,6 +39,19 @@ def upgrade() -> None:
         )
     """)
     op.execute("""
+        CREATE TABLE core.company (
+            pipeline_run_id uuid NOT NULL REFERENCES core.match_run (pipeline_run_id),
+            siren char(9) NOT NULL CHECK (siren ~ '^[0-9]{9}$'),
+            denomination text NOT NULL,
+            legal_form text,
+            naf_code text,
+            status text CHECK (status IS NULL OR status IN ('active', 'ceased')),
+            source_key text NOT NULL,
+            source_extracted_at timestamptz NOT NULL,
+            PRIMARY KEY (pipeline_run_id, siren)
+        )
+    """)
+    op.execute("""
         CREATE TABLE core.official_company_link (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             pipeline_run_id uuid NOT NULL REFERENCES core.match_run (pipeline_run_id),
@@ -58,14 +59,16 @@ def upgrade() -> None:
             officer_snapshot_run_id uuid NOT NULL
                 REFERENCES staging.company_officer_snapshot (pipeline_run_id),
             official_id uuid NOT NULL REFERENCES core.elected_official (id),
-            siren char(9) NOT NULL REFERENCES core.company (siren),
+            siren char(9) NOT NULL,
             role text NOT NULL,
             started_on date,
             matching_rule_version text NOT NULL,
             source_key text NOT NULL,
             source_extracted_at timestamptz NOT NULL,
             created_at timestamptz NOT NULL DEFAULT now(),
-            UNIQUE (pipeline_run_id, official_id, siren, role)
+            UNIQUE (pipeline_run_id, official_id, siren, role),
+            FOREIGN KEY (pipeline_run_id, siren)
+                REFERENCES core.company (pipeline_run_id, siren)
         )
     """)
     op.execute("""
@@ -146,7 +149,8 @@ def upgrade() -> None:
          AND o.code_insee = mp.code_insee
          AND o.pipeline_run_id = mr.rne_run_id
         JOIN core.company AS c
-          ON c.siren = l.siren
+          ON c.pipeline_run_id = l.pipeline_run_id
+         AND c.siren = l.siren
     """)
 
 

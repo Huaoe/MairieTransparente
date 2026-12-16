@@ -260,3 +260,57 @@ def test_extract_match_publish_replay_and_audit_isolation(
         assert all(
             row["matching_rule_version"] == matching.MATCHING_RULE_VERSION for row in audit_rows
         )
+
+
+def test_unpublished_match_does_not_overwrite_published_company_details(
+    match_database: Engine, capsys: CaptureFixture[str], tmp_path: Path,
+) -> None:
+    def run_json(*args: str) -> dict[str, object]:
+        assert cli.main(list(args)) == 0
+        result: dict[str, object] = json.loads(capsys.readouterr().out)
+        return result
+
+    rne_run_id = UUID(str(run_json("extract", "--source-file", str(RNE_CSV))["pipeline_run_id"]))
+    run_json("normalize", "--run-id", str(rne_run_id))
+    run_json("publish", "--run-id", str(rne_run_id))
+
+    off_1 = UUID(str(run_json("extract", "dirigeants")["pipeline_run_id"]))
+    match_1 = UUID(str(run_json("match", "--run-id", str(off_1))["pipeline_run_id"]))
+    run_json("publish", "--run-id", str(match_1))
+
+    updated_fixture = tmp_path / "updated_officers.json"
+    raw = json.loads(officers.DEFAULT_FIXTURE_PATH.read_text(encoding="utf-8"))
+    raw["candidates"][0]["denomination"] = "SCI RENOMMEE NON PUBLIEE"
+    raw["candidates"][0]["status"] = "ceased"
+    updated_fixture.write_text(json.dumps(raw), encoding="utf-8")
+
+    off_2 = UUID(
+        str(run_json("extract", "dirigeants", "--input", str(updated_fixture))["pipeline_run_id"])
+    )
+    match_2 = UUID(str(run_json("match", "--run-id", str(off_2))["pipeline_run_id"]))
+    assert match_2 != match_1
+
+    with match_database.connect() as connection:
+        row = connection.execute(
+            text("""
+                SELECT company_denomination, company_status, pipeline_run_id
+                FROM public.official_company_links
+                WHERE siren = '560070001'
+            """)
+        ).mappings().one()
+        assert row["company_denomination"] == "SCI DU PORT D'AURAY"
+        assert row["company_status"] == "active"
+        assert row["pipeline_run_id"] == match_1
+
+    run_json("publish", "--run-id", str(match_2))
+    with match_database.connect() as connection:
+        row = connection.execute(
+            text("""
+                SELECT company_denomination, company_status, pipeline_run_id
+                FROM public.official_company_links
+                WHERE siren = '560070001'
+            """)
+        ).mappings().one()
+        assert row["company_denomination"] == "SCI RENOMMEE NON PUBLIEE"
+        assert row["company_status"] == "ceased"
+        assert row["pipeline_run_id"] == match_2
