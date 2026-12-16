@@ -47,7 +47,6 @@ body {
 .summary-sources { display: grid; gap: 12px; margin-top: 12px; }
 .summary-sources li { display: grid; gap: 4px; }
 .summary-block + .summary-block { margin-top: 24px; }
-.summary-skeleton { min-height: 108px; background: var(--color-muted-surface); }
 
 @media (min-width: 480px) {
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -68,6 +67,7 @@ body {
 }
 .card-synthesis { display: flex; flex-direction: column; gap: 8px; }
 .card-synthesis dt { flex: 1; }
+.summary-skeleton { min-height: 108px; background: var(--color-muted-surface); }
 .summary-notice { margin-top: 12px; }
 .summary-notice > * + * { margin-top: 8px; }
 .warning-banner {
