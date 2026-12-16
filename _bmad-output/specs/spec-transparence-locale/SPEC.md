@@ -47,7 +47,7 @@ Les données publiques sur les mandats privés et le patrimoine immobilier soci�
 ## Constraints
 
 - Une correspondance élu-dirigeant n'est acceptée que si nom, prénom et mois/année de naissance concordent strictement ; tout homonyme incertain est exclu plutôt qu'affiché.
-- Les données doivent provenir exclusivement de sources Open Data officielles : RNE/data.gouv.fr pour les élus, Annuaire des Entreprises ou RNE-INPI pour les mandats, MAJIC/DGFiP pour les biens des personnes morales, Cadastre Etalab pour les géométries.
+- Les données doivent provenir exclusivement de sources Open Data officielles : RNE/data.gouv.fr pour les élus, geo.api.gouv.fr/COG pour le référentiel communal, Annuaire des Entreprises ou RNE-INPI pour les mandats, MAJIC/DGFiP pour les biens des personnes morales, Cadastre Etalab pour les géométries.
 - Le MVP n'affiche jamais les biens détenus en nom propre et ne couvre que les biens détenus via des personnes morales, hors EURL/SASU.
 - Le jour exact de naissance ne doit pas être exposé publiquement ; seule l'année peut être affichée si nécessaire.
 - L'hébergement doit rester dans l'Union Européenne et le traitement doit respecter RGPD/CNIL, y compris un droit de rectification opérationnel.

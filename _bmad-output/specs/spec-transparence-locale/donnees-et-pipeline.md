@@ -4,6 +4,7 @@
 
 | Domaine | Source | Format / accès | Champs ou clés utiles |
 |---|---|---|---|
+| Référentiel communal | geo.api.gouv.fr / Code officiel géographique | API ou export batch | nom commune, code INSEE, codes postaux, département, EPCI |
 | Élus municipaux | Répertoire National des Élus (RNE) via data.gouv.fr | CSV | nom, prénom, date de naissance, code INSEE commune, fonction |
 | Entreprises et dirigeants | API Recherche d'Entreprises / Annuaire des Entreprises / base RNE-INPI | API ou fichiers; canal bulk national à confirmer | SIREN, dénomination, rôle dirigeant, nom/prénom, mois/année de naissance |
 | Biens des personnes morales | Fichiers locaux et parcelles des personnes morales (MAJIC) via data.gouv.fr / DGFiP | CSV départementaux publics en Licence Ouverte 2.0, ressources disponibles jusqu'à la situation 2026 | SIREN, IDU parcelle, local, nature du bien, surface |
