@@ -30,7 +30,7 @@ Permettre au public de rechercher Auray (56007), d'ouvrir sa fiche communale et 
 
 ## UX & Interaction Patterns
 
-- La recherche suggère des communes à partir de deux caractères et accepte le clavier ou le pointeur. Une absence de résultat reste neutre.
+- La recherche par nom ou code postal suggère des communes à partir de deux caractères. Le raccourci `/` ouvre l’accès au champ, les flèches parcourent les suggestions, Échap ferme la liste et Entrée ou un clic ouvre la fiche. Une absence de résultat reste neutre et ne quitte pas l’accueil.
 - La synthèse présente quatre indicateurs, un avertissement méthodologique permanent et les dates de source. Erreurs partielles et absence de liens n'empêchent pas la lecture du reste.
 
 ## Cross-Story Dependencies

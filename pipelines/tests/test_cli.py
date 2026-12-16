@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pytest import CaptureFixture, MonkeyPatch
 
@@ -29,3 +31,19 @@ def test_every_step_requires_compatible_schema(
     monkeypatch.setattr(cli, "require_schema", reject)
     assert cli.main([step]) == 1
     assert capsys.readouterr().err == "Révision de schéma incompatible.\n"
+
+
+def test_commune_import_dispatches_after_schema_check(monkeypatch: MonkeyPatch) -> None:
+    calls: list[str | Path | None] = []
+
+    def require_schema() -> None:
+        calls.append("schéma")
+
+    def import_communes(path: Path | None) -> int:
+        calls.append(path)
+        return 0
+
+    monkeypatch.setattr(cli, "require_schema", require_schema)
+    monkeypatch.setattr(cli, "import_communes", import_communes)
+    assert cli.main(["extract", "communes", "--input", "fixture.json"]) == 0
+    assert calls == ["schéma", Path("fixture.json")]

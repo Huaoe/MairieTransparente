@@ -2,7 +2,7 @@
 
 Plateforme citoyenne de transparence locale visant à cartographier les liens publics entre élus municipaux, sociétés/SCI et biens immobiliers détenus par des personnes morales.
 
-> État actuel : **socle local disponible**. La recherche, les traitements ETL et les autres fonctionnalités métier restent à implémenter.
+> État actuel : **socle local et recherche de commune disponibles** après import du référentiel. La synthèse communale et les traitements métier associés restent à implémenter.
 
 ## Vision
 
@@ -94,6 +94,23 @@ Pour isoler les conteneurs, le volume de base de données et le port HTTP, défi
 Les rôles `mairie_migration`, `mairie_pipeline` et `mairie_web` ont des mots de passe distincts. Générer des valeurs hexadécimales (elles sont intégrées aux URI sans échappement). Les mots de passe sont lus à l’initialisation du volume PostgreSQL ; modifier ensuite `.env` ne les renouvelle pas dans la base. Ne pas versionner `.env`. Pour un lancement hors Compose, fournir à chaque processus uniquement son URI : `MIGRATION_DATABASE_URL` et `PIPELINE_DATABASE_URL` au format `postgresql+psycopg://…`, `WEB_DATABASE_URL` au format `postgresql://…`. L’aide de la CLI et la compilation web ne nécessitent pas de connexion.
 
 Démarrer le web avec `npm run dev` ou `npm start` depuis `web/` : leurs précommandes vérifient la révision avant que Next.js n’écoute sur le port.
+
+### Import du référentiel communal
+
+Depuis la racine du dépôt et avec la pile démarrée :
+
+```bash
+# Télécharger et importer en batch le référentiel officiel de geo.api.gouv.fr.
+docker compose --env-file .env -f infra/docker-compose.yml run --rm pipeline mairie-pipeline extract communes
+
+# Ou rejouer le petit échantillon embarqué, sans accès Internet (base locale de test).
+docker compose --env-file .env -f infra/docker-compose.yml run --rm pipeline mairie-pipeline extract communes --input tests/fixtures/communes.json
+
+# Vérifier les suggestions : Auray (56007), 56400, département 56.
+curl --fail --get --data-urlencode 'q=56400' http://127.0.0.1:3000/api/v1/communes/search
+```
+
+L’import conserve l’export brut, son empreinte SHA-256 et son identifiant d’exécution. Une extraction officielle enregistre l’URL et la date de collecte. Un rejeu local est identifié comme tel, sans exposer le chemin du fichier ni attribuer une date d’extraction inconnue ; l’heure du rejeu figure dans le registre des exécutions. Les communes sont insérées ou mises à jour par code INSEE ; un rejeu ne crée pas de doublons et n’efface pas les lignes absentes d’un export partiel. Les suggestions sont limitées à dix : nom exact en premier, puis population décroissante pour départager les correspondances. Le navigateur ne consulte que l’API du site.
 
 ## Gates locaux
 
