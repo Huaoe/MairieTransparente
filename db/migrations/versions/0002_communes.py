@@ -17,7 +17,7 @@ def upgrade() -> None:
                   primary_key=True),
         sa.Column("source_url", sa.Text(), nullable=False),
         sa.Column("source_sha256", sa.String(64), nullable=False),
-        sa.Column("extracted_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("extracted_at", sa.DateTime(timezone=True)),
         sa.Column("payload", sa.LargeBinary(), nullable=False),
         schema="staging",
     )

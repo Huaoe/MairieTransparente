@@ -110,7 +110,7 @@ docker compose --env-file .env -f infra/docker-compose.yml run --rm pipeline mai
 curl --fail --get --data-urlencode 'q=56400' http://127.0.0.1:3000/api/v1/communes/search
 ```
 
-L’import conserve l’export brut, son empreinte SHA-256, sa date d’extraction et son identifiant d’exécution. Les communes sont insérées ou mises à jour par code INSEE ; un rejeu ne crée pas de doublons et n’efface pas les lignes absentes d’un export partiel. Les suggestions sont limitées à dix : nom exact en premier, puis population décroissante pour départager les correspondances. Le navigateur ne consulte que l’API du site.
+L’import conserve l’export brut, son empreinte SHA-256 et son identifiant d’exécution. Une extraction officielle enregistre l’URL et la date de collecte. Un rejeu local est identifié comme tel, sans exposer le chemin du fichier ni attribuer une date d’extraction inconnue ; l’heure du rejeu figure dans le registre des exécutions. Les communes sont insérées ou mises à jour par code INSEE ; un rejeu ne crée pas de doublons et n’efface pas les lignes absentes d’un export partiel. Les suggestions sont limitées à dix : nom exact en premier, puis population décroissante pour départager les correspondances. Le navigateur ne consulte que l’API du site.
 
 ## Gates locaux
 

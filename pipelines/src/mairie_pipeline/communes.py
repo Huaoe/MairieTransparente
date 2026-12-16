@@ -19,6 +19,7 @@ SOURCE_URL = (
     "https://geo.api.gouv.fr/communes"
     "?fields=nom,code,codesPostaux,codeDepartement,codeEpci,population&format=json"
 )
+LOCAL_SOURCE = "urn:mairietransparente:communes:rejeu-local"
 MAX_BYTES = 16 * 1024 * 1024
 
 
@@ -113,7 +114,7 @@ def import_communes(path: Path | None) -> int:
                 {"run_id": run_id},
             )
         source = read_source(path)
-        extracted_at = datetime.now(UTC)
+        extracted_at = datetime.now(UTC) if path is None else None
         communes = parse_communes(json.loads(source.decode("utf-8")))
         with engine.begin() as connection:
             connection.execute(text("""
@@ -122,7 +123,7 @@ def import_communes(path: Path | None) -> int:
                 VALUES (:run_id, :source_url, :sha256, :extracted_at, :payload)
             """), {
                 "run_id": run_id,
-                "source_url": SOURCE_URL,
+                "source_url": SOURCE_URL if path is None else LOCAL_SOURCE,
                 "sha256": hashlib.sha256(source).hexdigest(),
                 "extracted_at": extracted_at,
                 "payload": source,

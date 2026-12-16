@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -20,15 +21,35 @@ def connection(monkeypatch: MonkeyPatch) -> MagicMock:
     return engine.begin.return_value.__enter__.return_value
 
 
-def test_archive_preserves_hashed_bytes(connection: MagicMock) -> None:
-    assert communes.import_communes(FIXTURE) == 0
-    archive = next(
-        call.args[1] for call in connection.execute.call_args_list
+def archived_parameters(connection: MagicMock) -> dict[str, object]:
+    return next(
+        dict(call.args[1]) for call in connection.execute.call_args_list
         if "INSERT INTO staging.commune_imports" in str(call.args[0])
     )
+
+
+def test_archive_preserves_hashed_bytes(connection: MagicMock) -> None:
+    assert communes.import_communes(FIXTURE) == 0
+    archive = archived_parameters(connection)
     source = FIXTURE.read_bytes()
     assert archive["payload"] == source
     assert archive["sha256"] == hashlib.sha256(source).hexdigest()
+
+
+@pytest.mark.parametrize("path", [None, FIXTURE])
+def test_archive_distinguishes_official_and_local_sources(
+    path: Path | None, connection: MagicMock, monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(communes, "read_source", lambda _: FIXTURE.read_bytes())
+    assert communes.import_communes(path) == 0
+    archive = archived_parameters(connection)
+    extracted_at = archive["extracted_at"]
+    if path is None:
+        assert archive["source_url"] == communes.SOURCE_URL
+        assert isinstance(extracted_at, datetime) and extracted_at.tzinfo is UTC
+    else:
+        assert archive["source_url"] == "urn:mairietransparente:communes:rejeu-local"
+        assert extracted_at is None
 
 
 def test_preserves_official_identifiers_and_optional_fields() -> None:
