@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isCommuneCode } from "../../../lib/commune-summary.ts";
 import { database } from "../../../lib/schema.ts";
+import { CommuneSummaryPanel } from "./summary-panel.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -10,17 +12,26 @@ export default async function CommunePage({
   params: Promise<{ code_insee: string }>;
 }) {
   const { code_insee } = await params;
-  if (!/^(?:[0-9]{5}|2[AB][0-9]{3})$/.test(code_insee)) notFound();
+  if (!isCommuneCode(code_insee)) notFound();
   const [commune] = await database()<{ name: string }[]>`
     SELECT name FROM public.communes WHERE code_insee = ${code_insee}
   `;
   if (!commune) notFound();
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-20">
-      <Link href="/" className="text-(--color-civic) underline">Revenir à la recherche</Link>
-      <p className="mt-8 text-sm text-(--color-muted-ink)">Code INSEE {code_insee}</p>
-      <h1 className="mt-2 text-3xl font-[650]">{commune.name}</h1>
-      <p className="mt-4 text-(--color-muted-ink)">La fiche de cette commune sera disponible prochainement.</p>
+    <main className="commune-layout">
+      <nav aria-label="Navigation de la fiche">
+        <Link href="/" className="button-secondary">Revenir à la recherche</Link>
+      </nav>
+      <header className="commune-heading">
+        <p className="type-meta">Code INSEE {code_insee}</p>
+        <h1 className="type-title">{commune.name}</h1>
+      </header>
+      <aside className="warning-banner" aria-labelledby="perimetre">
+        <h2 id="perimetre" className="type-body-strong">Périmètre des données</h2>
+        <p>La fiche couvre les liens identifiés dans les sources publiques. Les biens en nom propre et les biens détenus via une EURL ou une SASU ne sont pas couverts.</p>
+        <Link href="/methodologie" className="source-link">Lire la méthodologie</Link>
+      </aside>
+      <CommuneSummaryPanel key={code_insee} code={code_insee} />
     </main>
   );
 }

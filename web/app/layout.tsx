@@ -1,3 +1,4 @@
+import "@fontsource-variable/public-sans";
 import type { ReactNode } from "react";
 import "./globals.css";
 
