@@ -150,8 +150,24 @@ uv run --locked alembic -c ../db/migrations/alembic.ini upgrade head
 - Ajouter des migrations ascendantes dans `db/migrations/versions/` ; ne jamais modifier une migration appliquée. Mettre à jour `db/schema-version` dans le même changement. Alembic impose une seule tête ; les deux runtimes refusent les révisions absentes, différentes ou multiples.
 - Le rôle web ne peut lire que le modèle `public` (et sa métadonnée de révision), sans accès aux objets `staging`, `core` ou `ops`. Pour la recherche, exposer `public.communes` par `/api/v1/communes/search` ; requêtes SQL paramétrées côté serveur via `web/lib/schema.ts`.
 - Pour le rapprochement strict (1.4), lire `core.elected_official` pour le run ciblé : `last_name_normalized`, `first_name_normalized`, `birth_month` et `birth_year`. La normalisation replie la casse, retire les accents et réduit les espaces, sans retirer les tirets. Un mois ou une année absent interdit le rapprochement strict. L’UUID de l’élu est stable lors du rejeu du même run, pas entre deux instantanés différents.
-- Pour la synthèse (1.6), compter `public.elected_officials` avec `code_insee = '56007'`. Joindre `public.elected_mandates.official_id` à `public.elected_officials.id` pour les mandats municipaux. Ceux-ci ne constituent pas des mandats privés. Les deux vues exposent le dernier run explicitement publié avec `pipeline_run_id`, `source_key` et `source_extracted_at`, sans aucun champ de naissance.
-- `match` et `enrich` ne sont pas encore implémentées. Comme les autres étapes, elles vérifient la révision avant traitement.
+- Pour l’enrichissement MAJIC (1.5), consommer les liens acceptés via `public.official_company_links` (ou `core.official_company_link` pour le run publié actif dans `core.match_publication`) en joignant sur `siren` exact (9 chiffres, indexé). Chaque lien porte `official_id`, `siren`, `role`, `started_on`, `matching_rule_version`, `pipeline_run_id`, `source_key` et `source_extracted_at`.
+- Pour la synthèse (1.6), compter `public.elected_officials` avec `code_insee = '56007'` pour le total d’élus, `COUNT(DISTINCT official_id)` dans `public.official_company_links` pour les élus ayant au moins un mandat privé, et `COUNT(DISTINCT siren)` pour les sociétés liées. Joindre `public.elected_mandates.official_id` à `public.elected_officials.id` pour les mandats municipaux (distincts des mandats privés). Les vues publiques n’exposent aucun champ de naissance ni aucun candidat incertain (`core.match_audit` reste interne).
+- Pour l’extracteur national dirigeants (5.1), implémenter le protocole `OfficerSource` (`pipelines/src/mairie_pipeline/officers.py`) : propriété `source_key -> str` et méthode `extract(code_insee: str) -> OfficerExtract` renvoyant `code_insee`, `source_key`, `source_url`, `source_sha256` et `raw_rows` (dictionnaires de candidats avec `siren`, `denomination`, `role`, `last_name`, `first_name`, `birth_month`/`birth_year` ou `date_de_naissance` au format `AAAA-MM`, et en option `legal_form`, `naf_code`, `status`, `started_on`, `person_type`). Le moteur `matching.py` reste inchangé.
+- `enrich` n’est pas encore implémentée (code retour 2) et vérifie la révision avant traitement.
+
+## Rapprochement strict élu-dirigeant d’Auray
+
+Après publication d’un run RNE (ci-dessous), extraire les candidats dirigeants, lancer le rapprochement strict puis publier les liens acceptés :
+
+```bash
+mairie-compose run --rm --no-deps pipeline mairie-pipeline extract dirigeants
+read -r OFFICER_RUN_ID  # Coller l’UUID pipeline_run_id renvoyé par extract dirigeants.
+mairie-compose run --rm --no-deps pipeline mairie-pipeline match --run-id "$OFFICER_RUN_ID"
+read -r MATCH_RUN_ID    # Coller l’UUID pipeline_run_id renvoyé par match.
+mairie-compose run --rm --no-deps pipeline mairie-pipeline publish --run-id "$MATCH_RUN_ID"
+```
+
+Par défaut, `extract dirigeants` utilise la fixture versionnée `pipelines/fixtures/auray_company_officers.json` (passer `--input <fichier.json>` pour rejouer un autre export). `match` cible automatiquement le run RNE publié actif pour la commune (ou `--rne-run-id <uuid>`). Seules les concordances exactes sur `(last_name_normalized, first_name_normalized, birth_month, birth_year)` créent un lien dans `core.official_company_link` avec la version de règle `strict-name-first-birth-ym-v1` ; les homonymes à mois/année distincts et les candidats sans mois ou année de naissance sont consignés uniquement dans `core.match_audit` (inaccessible au rôle `mairie_web`).
 
 ## Import RNE d’Auray
 

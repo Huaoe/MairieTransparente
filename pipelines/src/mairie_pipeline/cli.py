@@ -6,8 +6,9 @@ from uuid import UUID
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from mairie_pipeline import rne
+from mairie_pipeline import matching, rne
 from mairie_pipeline.communes import import_communes
+from mairie_pipeline.officers import JsonFileOfficerSource, OfficerSourceError
 from mairie_pipeline.schema import SchemaError, database, require_schema
 
 STEPS = {
@@ -31,8 +32,23 @@ def main(argv: list[str] | None = None) -> int:
             sources = command.add_subparsers(dest="source", title="sources")
             communes = sources.add_parser("communes", help="Importer le référentiel communal.")
             communes.add_argument("--input", type=Path, help="Rejouer un export JSON local.")
+            dirigeants = sources.add_parser(
+                "dirigeants", help="Extraire les candidats dirigeants d’entreprises.",
+            )
+            dirigeants.add_argument(
+                "--input", type=Path, help="Fixture ou export JSON local des dirigeants.",
+            )
         elif name in {"normalize", "publish"}:
-            command.add_argument("--run-id", type=UUID, help="Identifiant renvoyé par extract.")
+            command.add_argument("--run-id", type=UUID, help="Identifiant renvoyé par l’étape.")
+        elif name == "match":
+            command.add_argument(
+                "--run-id", type=UUID, help="Identifiant renvoyé par extract dirigeants.",
+            )
+            command.add_argument(
+                "--rne-run-id",
+                type=UUID,
+                help="Run RNE cible (par défaut le run RNE publié actif).",
+            )
     args = parser.parse_args(argv)
 
     try:
@@ -46,26 +62,51 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--source-file est réservé à l’extraction du RNE.")
         return import_communes(args.input)
 
-    if args.step in {"match", "enrich"}:
+    if args.step == "extract" and args.source == "dirigeants" and args.source_file is not None:
+        parser.error("--source-file est réservé à l’extraction du RNE.")
+
+    if args.step == "enrich":
         print(f"L’étape {args.step} n’est pas encore implémentée.", file=sys.stderr)
         return 2
+
     try:
         engine = database()
+        if args.step == "extract" and args.source == "dirigeants":
+            run_id = matching.extract_officers(engine, JsonFileOfficerSource(args.input))
+            print(json.dumps({
+                "step": "extract", "source": "dirigeants", "pipeline_run_id": str(run_id),
+            }))
+            return 0
         if args.step == "extract":
             run_id = rne.extract(engine, args.source_file)
+        elif args.step == "match":
+            if args.run_id is None:
+                raise matching.MatchError(
+                    "Indiquer --run-id avec l’identifiant renvoyé par extract dirigeants."
+                )
+            outcome = matching.run_match(engine, args.run_id, args.rne_run_id)
+            print(json.dumps({
+                "step": "match",
+                "pipeline_run_id": str(outcome.pipeline_run_id),
+                "accepted_links": outcome.accepted_links,
+                "audited_rejections": outcome.audited_rejections,
+            }))
+            return 0
         else:
             run_id = args.run_id
             if run_id is None:
                 raise rne.RneError("Indiquer --run-id avec l’identifiant renvoyé par extract.")
             if args.step == "normalize":
                 rne.normalize(engine, run_id)
+            elif matching.is_match_run(engine, run_id):
+                matching.publish(engine, run_id)
             else:
                 rne.publish(engine, run_id)
-    except rne.RneError as error:
+    except (rne.RneError, OfficerSourceError, matching.MatchError) as error:
         print(error, file=sys.stderr)
         return 1
     except SQLAlchemyError:
-        print("Échec de l’opération RNE en base.", file=sys.stderr)
+        print("Échec de l’opération en base.", file=sys.stderr)
         return 1
 
     print(json.dumps({"step": args.step, "pipeline_run_id": str(run_id)}))
