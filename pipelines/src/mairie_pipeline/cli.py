@@ -1,6 +1,8 @@
 import argparse
 import sys
+from pathlib import Path
 
+from mairie_pipeline.communes import import_communes
 from mairie_pipeline.schema import SchemaError, require_schema
 
 STEPS = {
@@ -18,7 +20,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     commands = parser.add_subparsers(dest="step", required=True, title="étapes")
     for name, description in STEPS.items():
-        commands.add_parser(name, help=description, description=description)
+        command = commands.add_parser(name, help=description, description=description)
+        if name == "extract":
+            sources = command.add_subparsers(dest="source", title="sources")
+            communes = sources.add_parser("communes", help="Importer le référentiel communal.")
+            communes.add_argument("--input", type=Path, help="Rejouer un export JSON local.")
     args = parser.parse_args(argv)
 
     try:
@@ -26,6 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     except SchemaError as error:
         print(error, file=sys.stderr)
         return 1
+
+    if args.step == "extract" and args.source == "communes":
+        return import_communes(args.input)
 
     print(f"L’étape {args.step} n’est pas encore implémentée.", file=sys.stderr)
     return 2

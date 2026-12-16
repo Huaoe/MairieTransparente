@@ -1,0 +1,7 @@
+[
+  {"nom":"Auray","code":"56007","codesPostaux":["56400"],"codeDepartement":"56","codeEpci":"200043123","population":14207},
+  {"nom":"Sainte-Anne-d'Auray","code":"56263","codesPostaux":["56400"],"codeDepartement":"56","codeEpci":"200043123","population":2889},
+  {"nom":"Augé","code":"79020","codesPostaux":["79400"],"codeDepartement":"79","codeEpci":"200041994","population":892},
+  {"nom":"Ajaccio","code":"2A004","codesPostaux":["20000","20090","20167"],"codeDepartement":"2A","codeEpci":"242010056","population":76320},
+  {"nom":"Archipel des Kerguelen","code":"98412","codesPostaux":[],"codeDepartement":"984"}
+]

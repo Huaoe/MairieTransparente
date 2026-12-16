@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+:root {
+  --color-canvas: #f7f5ef;
+  --color-muted-surface: #eef2f2;
+  --color-ink: #17252a;
+  --color-muted-ink: #5c6b70;
+  --color-line: #d9e0e2;
+  --color-civic: #0b5d66;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: "Public Sans", system-ui, sans-serif;
+}
