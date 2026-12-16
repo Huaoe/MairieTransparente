@@ -2,7 +2,7 @@
 
 Plateforme citoyenne de transparence locale visant à cartographier les liens publics entre élus municipaux, sociétés/SCI et biens immobiliers détenus par des personnes morales.
 
-> État actuel : **cadrage produit, UX et architecture BMAD finalisés**. Aucun applicatif n'est encore implémenté.
+> État actuel : **cadrage produit, UX, architecture et découpage epics/stories BMAD finalisés**. Aucun applicatif n'est encore implémenté.
 
 ## Vision
 
@@ -43,6 +43,8 @@ Couverture cible MVP : **France métropolitaine + DROM**.
 | [`_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md`](./_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md) | Architecture d'information, comportements, états et parcours validés |
 | [`_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-SPINE.md`](./_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-SPINE.md) | Spine technique final : invariants, décisions d'architecture, stack et seed structurel |
 | [`_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-EXPLIQUEE.md`](./_bmad-output/planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-EXPLIQUEE.md) | Synthèse lisible de l'architecture pour décideur et équipe |
+| [`_bmad-output/planning-artifacts/epics.md`](./_bmad-output/planning-artifacts/epics.md) | Découpage validé en 5 epics et 26 stories avec critères d'acceptation |
+| [`_bmad-output/planning-artifacts/prd-v2-radar-ethique.md`](./_bmad-output/planning-artifacts/prd-v2-radar-ethique.md) | PRD V2 consigné pour le cycle post-MVP, hors périmètre V1 |
 
 ## Processus BMAD préparé
 
@@ -50,8 +52,8 @@ Couverture cible MVP : **France métropolitaine + DROM**.
 2. **Élicitation — non retenue pour l'instant** : Thomas a choisi de garder le cadrage initial ; elle reste disponible pour challenger les questions ouvertes.
 3. **UX — validée** : `DESIGN.md` et `EXPERIENCE.md` sont `status: final`.
 4. **Architecture — finalisée** : `ARCHITECTURE-SPINE.md` est `status: final` et accompagnée d'une synthèse lisible.
-5. **Épics et stories — prochaine étape** : utiliser `bmad-create-epics-and-stories` pour découper le MVP en stories indépendamment livrables.
-6. **Sprint planning** : utiliser `bmad-sprint-planning` pour ordonner les stories et initialiser le statut sprint.
+5. **Épics et stories — finalisés** : `epics.md` contient 5 epics et 26 stories validées avec couverture FR/UX/architecture.
+6. **Sprint planning — prochaine étape** : utiliser `bmad-sprint-planning` pour ordonner les stories et initialiser le statut sprint.
 7. **Build** : utiliser `bmad-build` ou `bmad-build-auto`, en passant systématiquement par `graft` conformément à [`AGENTS.md`](./AGENTS.md).
 8. **Revue** : utiliser `bmad-code-review` puis `bmad-retrospective` après chaque epic ou release.
 

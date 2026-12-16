@@ -5,6 +5,9 @@ companions:
   - parcours-et-personas.md
   - conformite-rgpd.md
   - evolutions-post-mvp.md
+  - ../../planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/DESIGN.md
+  - ../../planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md
+  - ../../planning-artifacts/architecture/architecture-MairieTransparente-2026-12-16/ARCHITECTURE-SPINE.md
 sources:
   - ../../planning-artifacts/prd-transparence-locale.md
 ---
@@ -44,7 +47,7 @@ Les données publiques sur les mandats privés et le patrimoine immobilier soci�
 ## Constraints
 
 - Une correspondance élu-dirigeant n'est acceptée que si nom, prénom et mois/année de naissance concordent strictement ; tout homonyme incertain est exclu plutôt qu'affiché.
-- Les données doivent provenir exclusivement de sources Open Data officielles : RNE/data.gouv.fr pour les élus, Annuaire des Entreprises ou RNE-INPI pour les mandats, MAJIC/DGFiP pour les biens des personnes morales, Cadastre Etalab pour les géométries.
+- Les données doivent provenir exclusivement de sources Open Data officielles : RNE/data.gouv.fr pour les élus, geo.api.gouv.fr/COG pour le référentiel communal, Annuaire des Entreprises ou RNE-INPI pour les mandats, MAJIC/DGFiP pour les biens des personnes morales, Cadastre Etalab pour les géométries.
 - Le MVP n'affiche jamais les biens détenus en nom propre et ne couvre que les biens détenus via des personnes morales, hors EURL/SASU.
 - Le jour exact de naissance ne doit pas être exposé publiquement ; seule l'année peut être affichée si nécessaire.
 - L'hébergement doit rester dans l'Union Européenne et le traitement doit respecter RGPD/CNIL, y compris un droit de rectification opérationnel.
@@ -64,14 +67,10 @@ Les données publiques sur les mandats privés et le patrimoine immobilier soci�
 
 Sur Auray, un utilisateur non technique peut rechercher la commune, voir ses indicateurs, repérer une parcelle liée à une société d'élu sur la carte en moins de 2 secondes, ouvrir la preuve de la relation avec sources datées, et comprendre explicitement ce que les données couvrent ou ne couvrent pas.
 
-## Assumptions
-
-- La stack cible part sur Python/Pandas/GeoPandas/SQLAlchemy, PostgreSQL/PostGIS, frontend React ou Vue avec Tailwind et MapLibre GL, sauf décision contraire en architecture.
-- React/Next.js est privilégié par défaut pour rester proche des préférences du porteur, sous réserve de validation lors de l'architecture.
-
 ## Open Questions
 
-- Le frontend doit-il être confirmé en Next.js/React plutôt que Vue.js ?
-- L'accès aux fichiers MAJIC/DGFiP envisagé est-il public et suffisant pour le besoin, ou faut-il une demande/licence spécifique ?
-- Quelle cadence exacte de rafraîchissement retenir pour le MVP : mensuelle ou trimestrielle ?
+- Quel mode d'accès bulk RNE/INPI et quels champs dirigeants exacts sont exploitables à l'échelle nationale ?
+- Quel provider/budget exact retenir avant déploiement public : VPS simple, base managée européenne ou Supabase ?
+- Quelle cadence exacte de rafraîchissement retenir après mesure de la première passe nationale : mensuelle ou trimestrielle ?
 - Le périmètre élargi doit-il être EPCI, département, ou les deux ?
+- Qui pilote la revue des rectifications et quelle durée de conservation appliquer avant production ?
