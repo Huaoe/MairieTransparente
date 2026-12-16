@@ -66,6 +66,26 @@ def snapshot(engine: Engine, run_id: UUID) -> tuple[object, ...]:
         """), {"run_id": run_id}).one())
 
 
+@pytest.mark.parametrize(("function", "function_start"), [("Maire", ""), ("", "2020-05-20")])
+def test_publish_councillor_with_incomplete_function(
+    rne_database: Engine, capsys: CaptureFixture[str], tmp_path: Path,
+    function: str, function_start: str,
+) -> None:
+    header, row, *_ = CSV.read_text().splitlines()
+    source = tmp_path / "incomplete.csv"
+    source.write_text(f"{header}\n{row.rsplit(';', 2)[0]};{function};{function_start}\n")
+
+    assert cli.main(["extract", "--source-file", str(source)]) == 0
+    run_id = UUID(json.loads(capsys.readouterr().out)["pipeline_run_id"])
+    assert cli.main(["normalize", "--run-id", str(run_id)]) == 0
+    assert cli.main(["publish", "--run-id", str(run_id)]) == 0
+    assert snapshot(rne_database, run_id)[4:] == (1, 1, 1, 1)
+    with rne_database.connect() as connection:
+        assert connection.execute(text("""
+            SELECT kind, started_on FROM public.elected_mandates WHERE pipeline_run_id = :run_id
+        """), {"run_id": run_id}).one() == ("councillor", date(2020, 5, 18))
+
+
 def test_extract_normalize_publish_replay(
     rne_database: Engine, capsys: CaptureFixture[str], tmp_path: Path,
 ) -> None:

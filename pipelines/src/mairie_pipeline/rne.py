@@ -100,9 +100,7 @@ def normalize_row(row: dict[str, str]) -> Official:
     identity = json.dumps([last_normalized, first_normalized, birth.isoformat() if birth else None])
     mandates = [Mandate("councillor", "Conseiller municipal", rne_date(row[MANDATE_START].strip()))]
     function, function_start = row[FUNCTION].strip(), row[FUNCTION_START].strip()
-    if bool(function) != bool(function_start):
-        raise RneError("Fonction ou date de fonction manquante dans une ligne RNE d’Auray.")
-    if function:
+    if function and function_start:
         mandates.append(Mandate("function", function, rne_date(function_start)))
     return Official(
         hashlib.sha256(identity.encode()).hexdigest(), last_name, first_name,
