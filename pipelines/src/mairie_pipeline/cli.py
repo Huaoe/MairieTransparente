@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy.exc import SQLAlchemyError
 
 from mairie_pipeline import rne
+from mairie_pipeline.communes import import_communes
 from mairie_pipeline.schema import SchemaError, database, require_schema
 
 STEPS = {
@@ -27,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
         command = commands.add_parser(name, help=description, description=description)
         if name == "extract":
             command.add_argument("--source-file", type=Path, help="CSV RNE local à rejouer.")
+            sources = command.add_subparsers(dest="source", title="sources")
+            communes = sources.add_parser("communes", help="Importer le référentiel communal.")
+            communes.add_argument("--input", type=Path, help="Rejouer un export JSON local.")
         elif name in {"normalize", "publish"}:
             command.add_argument("--run-id", type=UUID, help="Identifiant renvoyé par extract.")
     args = parser.parse_args(argv)
@@ -36,6 +40,11 @@ def main(argv: list[str] | None = None) -> int:
     except SchemaError as error:
         print(error, file=sys.stderr)
         return 1
+
+    if args.step == "extract" and args.source == "communes":
+        if args.source_file is not None:
+            parser.error("--source-file est réservé à l’extraction du RNE.")
+        return import_communes(args.input)
 
     if args.step in {"match", "enrich"}:
         print(f"L’étape {args.step} n’est pas encore implémentée.", file=sys.stderr)

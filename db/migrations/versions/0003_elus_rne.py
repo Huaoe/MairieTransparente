@@ -3,7 +3,7 @@
 from alembic import op
 
 revision = "0003_elus_rne"
-down_revision = "0001_socle"
+down_revision = "0002_communes"
 branch_labels = None
 depends_on = None
 

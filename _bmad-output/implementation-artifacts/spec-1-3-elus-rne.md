@@ -44,7 +44,7 @@ Alimenter le pilote d’Auray (56007) avec les élus municipaux du Répertoire n
 
 ## Tasks & Acceptance
 
-- [x] `db/migrations/versions/0003_elus_rne.py`, `db/schema-version` : créer les instantanés, les élus et mandats par run, puis un read model public à colonnes explicites. Partir de `0001_socle` ; après la fusion de 1.2, rechaîner sur `0002_communes` et aligner la version attendue.
+- [x] `db/migrations/versions/0003_elus_rne.py`, `db/schema-version` : créer les instantanés, les élus et mandats par run, puis un read model public à colonnes explicites. Rechaîner sur `0002_communes` après la fusion de la story 1.2 ; la version attendue est `0003_elus_rne`.
 - [x] `pipelines/src/mairie_pipeline/{cli,rne}.py` : télécharger le CSV municipal via son permalien data.gouv.fr, identifier le run par contenu et périmètre, valider et normaliser, puis basculer la publication vers le run préparé. Conserver `match` et `enrich` inchangées.
 - [x] `pipelines/tests/` : fixture synthétique au format réel ; couvrir filtrage, normalisation, échec, rejeu et projection publique. Vérifier aussi sur la source officielle.
 - [x] `README.md`, `_bmad-output/implementation-artifacts/sprint-status.yaml` : documenter les commandes et les contrats aval ; passer 1.3 en `review`.
