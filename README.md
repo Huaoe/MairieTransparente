@@ -39,13 +39,15 @@ Couverture cible MVP : **France métropolitaine + DROM**.
 | [`_bmad-output/specs/spec-transparence-locale/parcours-et-personas.md`](./_bmad-output/specs/spec-transparence-locale/parcours-et-personas.md) | Personas et parcours utilisateur MVP |
 | [`_bmad-output/specs/spec-transparence-locale/conformite-rgpd.md`](./_bmad-output/specs/spec-transparence-locale/conformite-rgpd.md) | RGPD, limites légales, rectification et garde-fous produit |
 | [`_bmad-output/specs/spec-transparence-locale/evolutions-post-mvp.md`](./_bmad-output/specs/spec-transparence-locale/evolutions-post-mvp.md) | V2+ : DVF, GPU, holdings, exports |
+| [`_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/DESIGN.md`](./_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/DESIGN.md) | Direction visuelle UX initiale — draft à valider |
+| [`_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md`](./_bmad-output/planning-artifacts/ux-designs/ux-MairieTransparente-2026-12-16/EXPERIENCE.md) | Architecture d'information, comportements, états et parcours — draft à valider |
 
 ## Processus BMAD préparé
 
 1. **Spécification — initialisée** : transformer le PRD en `SPEC.md` + compagnons.
-2. **Élicitation — prochaine étape optionnelle** : utiliser `bmad-advanced-elicitation` pour challenger les questions ouvertes avant de figer le périmètre.
-3. **UX** : utiliser `bmad-ux` pour produire `DESIGN.md` et `EXPERIENCE.md`.
-4. **Architecture** : utiliser `bmad-architecture` pour décider frontend, backend, ETL, PostGIS, tuiles cadastrales et hébergement.
+2. **Élicitation — non retenue pour l'instant** : Thomas a choisi de garder le cadrage initial ; elle reste disponible pour challenger les questions ouvertes.
+3. **UX — initialisée** : `DESIGN.md` et `EXPERIENCE.md` existent en draft et doivent être validés avant `status: final`.
+4. **Architecture — prochaine étape** : utiliser `bmad-architecture` pour décider frontend, backend, ETL, PostGIS, tuiles cadastrales et hébergement.
 5. **Épics et stories** : utiliser `bmad-create-epics-and-stories` pour découper le MVP en stories indépendamment livrables.
 6. **Sprint planning** : utiliser `bmad-sprint-planning` pour ordonner les stories et initialiser le statut sprint.
 7. **Build** : utiliser `bmad-build` ou `bmad-build-auto`, en passant systématiquement par `graft` conformément à [`AGENTS.md`](./AGENTS.md).
