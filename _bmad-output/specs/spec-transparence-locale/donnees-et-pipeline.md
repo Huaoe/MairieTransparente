@@ -5,8 +5,8 @@
 | Domaine | Source | Format / accès | Champs ou clés utiles |
 |---|---|---|---|
 | Élus municipaux | Répertoire National des Élus (RNE) via data.gouv.fr | CSV | nom, prénom, date de naissance, code INSEE commune, fonction |
-| Entreprises et dirigeants | API Recherche d'Entreprises / Annuaire des Entreprises / base RNE-INPI | API ou fichiers | SIREN, dénomination, rôle dirigeant, nom/prénom, mois/année de naissance |
-| Biens des personnes morales | Fichiers locaux et parcelles des personnes morales (MAJIC) via data.gouv.fr / DGFiP | CSV départementaux | SIREN, IDU parcelle, local, nature du bien, surface |
+| Entreprises et dirigeants | API Recherche d'Entreprises / Annuaire des Entreprises / base RNE-INPI | API ou fichiers; canal bulk national à confirmer | SIREN, dénomination, rôle dirigeant, nom/prénom, mois/année de naissance |
+| Biens des personnes morales | Fichiers locaux et parcelles des personnes morales (MAJIC) via data.gouv.fr / DGFiP | CSV départementaux publics en Licence Ouverte 2.0, ressources disponibles jusqu'à la situation 2026 | SIREN, IDU parcelle, local, nature du bien, surface |
 | Géométries cadastrales | Cadastre Etalab | GeoJSON / PMTiles | IDU, polygone parcelle, commune, section, numéro |
 
 ## Pipeline cible
@@ -34,9 +34,7 @@
 - Surface foncière cumulée identifiée, dédupliquée.
 - Répartition par forme juridique et par élu.
 
-## Points techniques à trancher en architecture
+## Règles d'échelle et de rejeu
 
-- Mode de distribution des géométries : tuiles PMTiles précalculées ou requêtes PostGIS dynamiques.
-- Stratégie de partitionnement MAJIC par département.
-- Mécanisme de rejet/audit des collisions d'homonymes.
-- Orchestration ETL : scripts Python rejouables ou orchestrateur léger.
+- Les fichiers MAJIC étant départementaux, le pipeline doit pouvoir traiter et rejouer un département indépendamment.
+- La distribution cartographique, l'orchestration et l'audit des homonymes sont fixés par `ARCHITECTURE-SPINE.md` (AD-3, AD-6, AD-9).

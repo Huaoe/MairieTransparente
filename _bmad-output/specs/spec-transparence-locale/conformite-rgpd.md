@@ -22,6 +22,8 @@ Un formulaire de contact doit permettre à un élu de signaler :
 - une donnée cadastrale ou sociétaire obsolète ;
 - une demande de vérification ou correction.
 
+Le propriétaire humain de la revue et la durée de conservation des demandes doivent être définis avant mise en production, car ces demandes peuvent contenir des données personnelles.
+
 ## Garde-fous produit
 
 - Ne pas présenter un lien sociétaire comme une preuve de conflit d'intérêts.
