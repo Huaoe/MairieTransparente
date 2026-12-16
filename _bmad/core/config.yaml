@@ -4,7 +4,7 @@
 # Date: 2026-09-17T08:17:41.672Z
 
 user_name: Thomas
-project_name: project-template
+project_name: MairieTransparente
 communication_language: french
-document_output_language: english
+document_output_language: french
 output_folder: "{project-root}/_bmad-output"

@@ -6,7 +6,7 @@
 
 # Core Configuration Values
 user_name: Thomas
-project_name: project-template
+project_name: MairieTransparente
 communication_language: french
-document_output_language: english
+document_output_language: french
 output_folder: "{project-root}/_bmad-output"
