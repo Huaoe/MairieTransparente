@@ -61,8 +61,11 @@ Search for required documents using these patterns (sharded means a large docume
 
 **Architecture Document Search Priority:**
 
-1. `{planning_artifacts}/*architecture*.md` (whole document)
-2. `{planning_artifacts}/*architecture*/index.md` (sharded version)
+1. `{planning_artifacts}/architecture/architecture-*/ARCHITECTURE-SPINE.md` (bmad-architecture spine)
+2. `{planning_artifacts}/*architecture*.md` (legacy whole document)
+3. `{planning_artifacts}/*architecture*/index.md` (legacy sharded version)
+
+If multiple bmad-architecture run folders match, show each run folder with the spine frontmatter `status` and `updated` values when available, then ask the user which architecture spine to include.
 
 **UX Design Document Search (Optional):**
 
