@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
@@ -12,15 +12,19 @@ class SchemaError(Exception):
     """Révision de base inutilisable."""
 
 
+def database() -> Engine:
+    return create_engine(
+        os.environ["PIPELINE_DATABASE_URL"],
+        poolclass=NullPool,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 5},
+    )
+
+
 def require_schema() -> None:
     try:
         expected = VERSION_FILE.read_text().strip()
-        engine = create_engine(
-            os.environ["PIPELINE_DATABASE_URL"],
-            poolclass=NullPool,
-            hide_parameters=True,
-            connect_args={"connect_timeout": 5},
-        )
+        engine = database()
         with engine.connect() as connection:
             versions: list[str] = list(
                 connection.execute(text("SELECT version_num FROM public.alembic_version")).scalars()

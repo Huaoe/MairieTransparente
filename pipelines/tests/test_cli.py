@@ -47,3 +47,18 @@ def test_commune_import_dispatches_after_schema_check(monkeypatch: MonkeyPatch) 
     monkeypatch.setattr(cli, "import_communes", import_communes)
     assert cli.main(["extract", "communes", "--input", "fixture.json"]) == 0
     assert calls == ["schéma", Path("fixture.json")]
+
+
+def test_commune_import_rejects_rne_source_file(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str],
+) -> None:
+    def unexpected_import(path: Path | None) -> int:
+        pytest.fail("L’option RNE ne doit pas déclencher l’import communal.")
+
+    monkeypatch.setattr(cli, "require_schema", lambda: None)
+    monkeypatch.setattr(cli, "import_communes", unexpected_import)
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["extract", "--source-file", "rne.csv", "communes"])
+
+    assert exit_info.value.code == 2
+    assert "--source-file est réservé à l’extraction du RNE." in capsys.readouterr().err
