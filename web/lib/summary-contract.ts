@@ -1,6 +1,7 @@
 export type SummarySource = {
   source_key: string;
   source_extracted_at: string;
+  source_date?: string;
   pipeline_run_id: string;
 };
 

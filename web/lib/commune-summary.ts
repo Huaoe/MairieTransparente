@@ -11,6 +11,7 @@ function publishedSource(source: SummarySource | null): SummarySource | null {
   return source && {
     source_key: source.source_key,
     source_extracted_at: source.source_extracted_at,
+    ...(source.source_date ? { source_date: source.source_date } : {}),
     pipeline_run_id: source.pipeline_run_id,
   };
 }

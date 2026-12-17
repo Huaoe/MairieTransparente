@@ -1,9 +1,11 @@
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from pytest import CaptureFixture, MonkeyPatch
+from sqlalchemy import Engine
 
-from mairie_pipeline import cli
+from mairie_pipeline import cli, majic
 from mairie_pipeline.schema import SchemaError
 
 
@@ -75,9 +77,29 @@ def test_dirigeants_extract_rejects_rne_source_file(
     assert "--source-file est réservé à l’extraction du RNE." in capsys.readouterr().err
 
 
-def test_enrich_remains_unimplemented(
+def test_enrich_dispatches_fixture_and_prints_run_id(
     monkeypatch: MonkeyPatch, capsys: CaptureFixture[str],
 ) -> None:
+    run_id = UUID(int=1)
+    engine = object()
+    paths = (Path("parcelles.csv"), Path("locaux.csv"))
+    snapshot = majic.Snapshot((), (), majic.FIXTURE_KEY, ("fixture://p", "fixture://l"))
+
+    def load(archives: tuple[Path, Path] | None, fixture: tuple[Path, Path] | None) -> (
+        majic.Snapshot
+    ):
+        assert archives is None
+        assert fixture == paths
+        return snapshot
+
+    def enrich(target: Engine, source: majic.Snapshot) -> UUID:
+        assert target is engine
+        assert source is snapshot
+        return run_id
+
     monkeypatch.setattr(cli, "require_schema", lambda: None)
-    assert cli.main(["enrich"]) == 2
-    assert "n’est pas encore implémentée" in capsys.readouterr().err
+    monkeypatch.setattr(cli, "database", lambda: engine)
+    monkeypatch.setattr(majic, "load_snapshot", load)
+    monkeypatch.setattr(majic, "enrich", enrich)
+    assert cli.main(["enrich", "--fixture", *map(str, paths)]) == 0
+    assert f'"pipeline_run_id": "{run_id}"' in capsys.readouterr().out

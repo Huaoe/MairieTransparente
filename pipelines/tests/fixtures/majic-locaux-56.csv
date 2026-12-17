@@ -1,0 +1,4 @@
+Département;Code Direction;Code Commune;Nom de la commune;Préfixe;Section;N° plan;Bâtiment;Entrée;Niveau;Porte;N° voirie;Indice de répétition;Code voie MAJIC;Code voie Rivoli;Nature voie;Nom voie;Code droit;N° Majic;N° SIREN;Groupe personne;Forme juridique;Forme juridique abrégée;Dénomination
+56;0;007;AURAY;;AB;0001;A;1;00;01;0012;;;;RUE;DU TÉMOIN;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0001;A;1;00;02;0012;;;;RUE;DU TÉMOIN;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0006;B;1;00;01;;;;;;;P - Propriétaire;TEST002;560070002;;;;SOCIÉTÉ FICTIVE

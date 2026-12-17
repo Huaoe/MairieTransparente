@@ -1,0 +1,8 @@
+Département;Code Direction;Code Commune;Nom de la commune;Préfixe;Section;N° plan;N° voirie;Indice de répétition;Code voie MAJIC;Code voie Rivoli;Nature voie;Nom voie;Contenance;SUF;Nature culture;Contenance;Code droit - par;N° Majic - par;N° SIREN - par;Groupe personne - par;Forme juridique - par;Forme juridique abrégée - par;Dénomination - par
+56;0;007;AURAY;;AB;0001;0012;;;;RUE;DU TÉMOIN;1200;01;Terres;200;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0001;0012;;;;RUE;DU TÉMOIN;1200;02;Jardins;1000;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0001;;;;;;;1200;01;Terres;200;U - Usufruitier;TEST002;560070002;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0002;;;;;;;500;01;Terres;500;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0003;;;;;;;9999;01;Terres;9999;P - Propriétaire;TEST003;560070003;;;;SOCIÉTÉ FICTIVE
+56;0;007;AURAY;;AB;0004;;;;;;;9999;01;Terres;9999;P - Propriétaire;TEST001;5600700010;;;;SOCIÉTÉ FICTIVE
+56;0;001;AUTRE;;AB;0005;;;;;;;9999;01;Terres;9999;P - Propriétaire;TEST001;560070001;;;;SOCIÉTÉ FICTIVE

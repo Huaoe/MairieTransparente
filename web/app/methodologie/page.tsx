@@ -25,11 +25,11 @@ export default function MethodologyPage() {
       </section>
       <section className="methodology-section" aria-labelledby="surfaces">
         <h2 id="surfaces" className="type-section">Surface foncière identifiée</h2>
-        <p>Les fichiers MAJIC de la DGFiP permettent de relier des biens aux sociétés par SIREN. Chaque parcelle de la commune n’est comptée qu’une fois dans la surface totale, même en présence de plusieurs liens.</p>
+        <p>Les fichiers MAJIC de la DGFiP permettent de relier des droits cadastraux aux sociétés par SIREN. Un droit ne signifie pas toujours que la société est propriétaire. La contenance connue d’une parcelle compte une seule fois si une société liée détient un droit sur la parcelle elle-même. Un droit sur un local seul ne suffit pas, même si la contenance de la parcelle est connue. La surface des locaux n’est pas fournie et n’est pas estimée.</p>
       </section>
       <section className="methodology-section" aria-labelledby="dates">
         <h2 id="dates" className="type-section">Dates et disponibilité</h2>
-        <p>La fiche indique la date d’extraction de chaque source publiée. « Non disponible » signifie que la donnée n’a pas été publiée ; ce n’est pas un zéro.</p>
+        <p>La fiche indique la date d’extraction de chaque source publiée et le millésime DGFiP. « Non disponible » signifie que la donnée n’a pas été publiée ; ce n’est pas un zéro. Les jeux de test ne renseignent pas sur les mandats privés réels.</p>
       </section>
     </main>
   );

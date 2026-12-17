@@ -6,7 +6,7 @@ from uuid import UUID
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from mairie_pipeline import matching, rne
+from mairie_pipeline import majic, matching, rne
 from mairie_pipeline.communes import import_communes
 from mairie_pipeline.officers import JsonFileOfficerSource, OfficerSourceError
 from mairie_pipeline.schema import SchemaError, database, require_schema
@@ -49,6 +49,16 @@ def main(argv: list[str] | None = None) -> int:
                 type=UUID,
                 help="Run RNE cible (par défaut le run RNE publié actif).",
             )
+        elif name == "enrich":
+            inputs = command.add_mutually_exclusive_group()
+            inputs.add_argument(
+                "--archives", type=Path, nargs=2, metavar=("PARCELLES", "LOCAUX"),
+                help="Rejouer les deux ZIP DGFiP 2026 vérifiés, sans téléchargement.",
+            )
+            inputs.add_argument(
+                "--fixture", type=Path, nargs=2, metavar=("PARCELLES", "LOCAUX"),
+                help="Rejouer deux CSV de test dans le format DGFiP.",
+            )
     args = parser.parse_args(argv)
 
     try:
@@ -65,10 +75,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.step == "extract" and args.source == "dirigeants" and args.source_file is not None:
         parser.error("--source-file est réservé à l’extraction du RNE.")
 
-    if args.step == "enrich":
-        print(f"L’étape {args.step} n’est pas encore implémentée.", file=sys.stderr)
-        return 2
-
     try:
         engine = database()
         if args.step == "extract" and args.source == "dirigeants":
@@ -79,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.step == "extract":
             run_id = rne.extract(engine, args.source_file)
+        elif args.step == "enrich":
+            archives = (args.archives[0], args.archives[1]) if args.archives else None
+            fixture = (args.fixture[0], args.fixture[1]) if args.fixture else None
+            run_id = majic.enrich(engine, majic.load_snapshot(archives, fixture))
         elif args.step == "match":
             if args.run_id is None:
                 raise matching.MatchError(
@@ -98,11 +108,13 @@ def main(argv: list[str] | None = None) -> int:
                 raise rne.RneError("Indiquer --run-id avec l’identifiant renvoyé par extract.")
             if args.step == "normalize":
                 rne.normalize(engine, run_id)
+            elif majic.is_majic_run(engine, run_id):
+                majic.publish(engine, run_id)
             elif matching.is_match_run(engine, run_id):
                 matching.publish(engine, run_id)
             else:
                 rne.publish(engine, run_id)
-    except (rne.RneError, OfficerSourceError, matching.MatchError) as error:
+    except (rne.RneError, OfficerSourceError, matching.MatchError, majic.MajicError) as error:
         print(error, file=sys.stderr)
         return 1
     except SQLAlchemyError:
